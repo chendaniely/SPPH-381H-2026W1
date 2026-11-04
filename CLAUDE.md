@@ -17,7 +17,11 @@ README the week links to. Then:
 - Turn each heading into a link to its section, taking the ids from the published page's
   `<section id="…">`. Pandoc keeps dots in ids, e.g. `#create-helpers.py`.
 - Turn links between chapters into published `.html` URLs.
+- Turn callouts (`::: {.callout-…}`) into blockquotes that open with the callout's title
+  in bold, or its type (**Note**, **Tip**, …) when it has no title.
 - State the source commit in the file's opening lines.
+- Check the week against the transcript first: the assignment named in class should be
+  that week's. 2026-10-20 was Week 6 (A5, M1), not Week 7.
 
 `lectures/2026-10-13/materials.md` (Week 5) is the worked example.
 
