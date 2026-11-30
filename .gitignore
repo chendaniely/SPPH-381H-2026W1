@@ -1,0 +1,5 @@
+# Editor settings (Positron Assistant)
+.posit/
+
+# Instructor-only notes: kept locally, never pushed to students
+instructor/
