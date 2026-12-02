@@ -70,7 +70,7 @@ Raw R data frame output is difficult for non-technical readers to parse. The `ka
 ### Figure labeling and cross-referencing
 
 ````markdown
-```{r #fig-bmi-income}
+```{{r #fig-bmi-income}}
 # plotting code here
 ```
 ```
