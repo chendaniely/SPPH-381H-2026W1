@@ -9,8 +9,8 @@ __pycache__/
 
 # The website: rendered output and the generated sidebar (make site rebuilds them)
 _site/
-.quarto/
 _sidebar.yml
-
+# Quarto's own entries: it adds these lines when they're missing
 /.quarto/
 **/*.quarto_ipynb
+/.luarc.json
