@@ -1,151 +1,312 @@
-# Modern Workflows: GitHub, Codespaces, Quarto and Your First Commit
+# Week 2: Codespaces, Quarto Reports and Git Checkpoints (Assignment 1 Walk-through)
+
+Date: 2026-09-22
 
 Instructor: Daniel Chen
 
 ## Summary
 
-This week-two session, on "modern workflows," turned last week's work on finding a data file into actually loading data and producing a report. The class worked through Assignment 1 live. Each student forked the course's HDSx workspace repository into their own GitHub account and opened it in GitHub Codespaces, a coding environment that runs in the browser so nothing has to be installed on a laptop. From there they rendered a Quarto practice report that loads `data/patients.csv`, looks at the first rows, and draws a histogram. The instructor also reviewed a point from last week's data-intake-card exercise. Data from general hubs such as Kaggle can be completely synthetic, so always trace a dataset back to its original source before making any claims from it.
+This session walked through the whole of Assignment 1 together in class. Last week was about checking that a dataset is trustworthy and telling R where a file lives. This week was about getting that dataset into a working compute environment and producing a small report from it. Students forked the course's HDSx workspace repository on GitHub and opened it in GitHub Codespaces, a coding environment that runs in the browser, so nothing had to be installed on their laptops. The instructor then took apart `practice-report.qmd`, a Quarto document that mixes ordinary prose with R code chunks. He showed how it renders into an HTML or PDF report that includes the code's output: a preview of the first rows of `data/patients.csv` and a histogram.
 
-Much of the session explained how the pieces fit together. A **repository** works like a Google Drive folder for code. **Markdown** and **Quarto** let you mix plain prose with code chunks, and one source document can be rendered to HTML, PDF or Word. **Git** provides version control through manual checkpoints called commits. The central, repeated message was that saving a file is not the same as committing it, and committing is not the same as pushing it. Only what appears on the GitHub website has been submitted, and that is what gets graded.
+The biggest conceptual shift was the "two saves" idea. Saving a file with Ctrl/Cmd+S only changes your working copy. Nothing reaches GitHub, and nothing can be graded, until you stage the changed files, commit them with a descriptive message, and push them. The instructor demonstrated the Source Control panel: reading a diff (the list of what changed), staging with the plus button, discarding unwanted changes, committing and pushing. He then showed how to check on the GitHub website that the push worked. He also explained why people working in source files put a line break after each sentence: it keeps diffs readable, which matters even more when AI tools make large edits.
 
-The session ended with a tour of VS Code inside Codespaces. It covered the command palette, running code cells, the difference between the system terminal and the R console, and how to restart R cleanly when your code gets into a confusing state. The remaining time was set aside to finish the assignment in class. Next week introduces the Copilot AI features in Codespaces.
+Several things went wrong live. Viewing the rendered HTML inside the browser-based Codespace didn't work, and a PDF render failed. The workaround for viewing the HTML is to right-click the file and download it. This led to an explanation of `embed-resources: true`, which packs figures into a single self-contained HTML file. The session closed with more of the VS Code interface: running code cells one at a time, why `summary(patients)` fails if the data hasn't been loaded yet, the difference between the terminal and the R console, and restarting R by trashing the terminals. The rest of class was work time on the assignment. Next week the class starts using Copilot inside Codespaces.
+
+## Key takeaways
+
+- Before using a non-government dataset (for example from Kaggle), trace it back to its original source, because many hosted datasets are synthetic and any claims made from them are not real.
+- Saving a file is not the same as committing it: only work that has been staged, committed and pushed to your GitHub fork exists for grading.
+- Fork the HDSx workspace into your own account, and always check that you are working in the copy under your own username.
+- A Quarto (`.qmd`) document combines prose and R code chunks and can be rendered to HTML, PDF or Word from the same source file.
+- Editing the `.qmd` does not update the HTML: re-render, then stage and commit both the source and the rendered file.
+- Run code from the top of the document, because R cannot use `patients` until the chunk that reads the data has run; if you get into a confusing state, trash the terminals and rerun everything from the top.
+- Never put passwords in a repository, because deleted content stays in the Git history.
 
 ## Knowledge Points
 
-### 1. Checking where a dataset really comes from
+### 1. Session goals and the lecture-summary repository
 
-- **Data intake card** (last week's assignment): a structured way to assess whether a dataset is reliable and fit for the purpose you intend to use it for.
-- **Kaggle**: a popular data science site. It started with paid competitions and now also hosts learning datasets and serves as a general data hub.
-  - **Warning:** many Kaggle datasets sound perfect but are **completely synthetic, made-up data** uploaded as someone's example. Any claims drawn from them are not real.
-  - If you use a non-government source, hunt down exactly where the data originally came from. It often leads back to a government source that you can check directly.
-- The course steers you toward government-provided data sources as the default.
+*00:00:02–00:03:20*
 
-### 2. Repositories, GitHub and forking
+- **Goal for today**: complete Assignment 1 together in class, so that by the end of the lecture most or all of it is done. A Canvas announcement listed the four links used in class.
+- **Lecture-summary repository**: a GitHub repository the instructor maintains with one folder per lecture date. Each folder holds:
+  - a **summary** document generated from the audio transcript;
+  - the **console** capture: commands and the output that appeared on screen;
+  - the **history**: just the commands that were run, on their own.
+- **How to use it**: past students mostly skim the main headings, check whether they understand each one, and cross-reference the textbook, *Health Data Science: AI and Knowledge Translation* (HDSx): <https://ehsanx.github.io/HDSx/>. There are no exams in the course, so the summary is a practical reference, not something to memorise.
 
-- **Repository ("repo")**: a place on the internet where code and files are stored. Think of it as a Google Drive or Dropbox folder, but one designed for code.
-  - The repo on the GitHub website is the **master copy**. It is stored on Microsoft's servers, not on your computer.
-  - **What's on the website is what gets graded.** Work that exists only in your coding environment or on your laptop does not count.
-- **HDSx workspace**: the course's template repository. It contains templates for all the assignments and is your main way of submitting work.
-- **Fork**: your own copy of someone else's repository, like a fork branching off a main road.
-  - Click **Fork** at the top of the course repo, keep the default name (HDSx workspace), make sure the owner shown is **your username**, leave everything else at the defaults, and click **Create fork**.
-  - You can't have two repos with the same name, so you can only fork a given repo once under that name.
-  - When you work, make sure the repo you are in shows **your** username, not the instructor's account.
-- **README file** (`README.md`): GitHub automatically displays any file named README as formatted text below the file list. It documents the project.
-  - Write as much documentation as you need, even notes on which buttons to click. The notes then travel with the project, so you'll find them on a new laptop or months later.
-  - AI tools such as ChatGPT or Claude can draft documentation from a public repo, **but only if you actually read the output.** AI summaries can be wrong. The instructor has seen them get due dates wrong, so follow the syllabus, not a summary.
-- **Beyond this course**: you can create a private repo for each of your courses to back up your work. Word docs, PDFs and slides can all be tracked, though the website won't preview them.
+> [!WARNING]
+>
+> The summaries are AI-generated and can be wrong. The instructor has seen them get due dates wrong in another course. Follow what the syllabus says, not what a summary says.
 
-### 3. Git, version control and the "two saves"
+### 2. Review of last week: paths, the data intake card, and fake datasets
 
-- **Git**: the version control system used in the course. It records **checkpoints** of your files, like the "restore previous version" feature in Google Docs or Dropbox.
-  - Google Drive and Dropbox checkpoint automatically every so often. **Git checkpoints are completely manual.**
-- **Commit**: the technical term for a checkpoint.
-- **Saving (Ctrl/Cmd+S) ≠ committing ≠ pushing.** You effectively have to save twice:
-  1. Save the file as usual.
-  2. **Stage** the file: click the **+** next to it in the Source Control panel. The **−** unstages a file you added by accident.
-  3. Type a **commit message** and click **Commit**.
-  4. **Push**: open the "…" (three-dot) menu and choose **Push** to send your commits to GitHub.
-  5. Refresh the GitHub page. The files should appear with a recent timestamp, such as "a minute ago". If it still says "5 minutes ago" after you just pushed, check that your work actually went through.
-- **Source Control panel**: the icon on the left that looks like a graph with circles. It lists the files that have changed since the last commit.
-  - Clicking a file shows a **diff**: added lines in green, removed lines in red.
-  - Right-click → **Discard changes** reverts a file to its last committed state. This is useful if someone makes unwanted changes to your file.
-  - You can choose which files to stage. Scratch or test files can be left uncommitted.
-- **Commit messages**: describe what you did, e.g. "quarto render practice report to HTML". They make up the project history shown at the bottom of the panel. Messages like "commit" or "snapshot 1" are useless when you are trying to find something later.
-- **Commit often.** Smaller commits give smaller diffs, which are easier to review and easier to roll back.
-- **Warning: never put a password or key in a repo.** Repos are public by default. Deleting the password later doesn't remove it from the **history**, and this is one of the ways passwords and keys get leaked. If it happens, tell the teaching team, because there are ways to remove it from history.
+*00:03:20–00:08:55*
 
-### 4. Why put each sentence on its own line
+- **Relative vs absolute paths**: last week covered how to tell R (or any program) where a data file lives on a computer.
+- **Data intake card**: last week's assignment. It made students formally assess whether a dataset is reliable and suitable for its intended purpose. The course points students to government data sources first.
+- **Kaggle**: a popular data-science site. It runs paid competitions (one advertised $850,000) and also hosts learning datasets that anyone can publish.
+- **Why that matters**: a dataset on a general data hub can look perfect for your question and still be completely synthetic, made up just to demonstrate an analysis.
 
-- In source (code) view, every line has a **line number**, so you can say "look at line 15" and both people see the same thing.
-- A 500-word paragraph on one line is still just "line 15". That makes the text hard to point to, and in a diff the whole paragraph shows up as one giant red or green block.
-- Common practice is to start a new line after each sentence or at about 80 characters.
-  - In Markdown, a single line break does not create visual space in the rendered output. You need a blank line to start a new paragraph.
-- This matters more with AI tools, which often make massive changes that nobody reviews. Small, line-by-line diffs are what make reviewing possible.
-- Word wrap can be turned off in the editor so that long lines visibly run off the screen.
+> [!WARNING]
+>
+> If you use a non-government data source, hunt down exactly where the data came from. It may turn out to come from a government source anyway. Many datasets on sites like Kaggle are completely fake. Students have made claims from them, and nothing they claimed was real.
 
-### 5. Markdown and Quarto documents
+### 3. The compute environment: GitHub Codespaces
 
-- **Markdown** (`.md`): plain text with light formatting symbols.
-  - Lines beginning with `#` become headings.
-  - `**word**` renders as **bold**.
-  - To preview it: command palette → **Markdown: Open Preview**.
-- **Quarto** (`.qmd`, "Quarto Markdown"): a technical writing tool that interweaves prose, code and the output of that code in one document. It can build whole websites; the instructor's website is a Quarto site.
+*00:08:55–00:11:31*
+
+- **No local installation**: students do not install anything on their own laptops for this course. It simplifies setup and grading. If you want a local setup, the instructor offers help in office hours or about half an hour before class.
+- **GitHub Codespaces**: a computing environment that runs in the browser and is hosted by GitHub (on Microsoft's servers). It is where all homework is done.
+- **This week's arc**: you already know where your dataset is and that it is fit for use. Now you load it and write a small report with it, using all the tools needed to create a report.
+- **Prerequisite from week 0**: a registered GitHub username and the GitHub Student/Education pack, which provides what is needed for Codespaces.
+
+### 4. Repositories: GitHub as a "Google Drive for code"
+
+*00:11:49–00:17:19*
+
+- **Repository**: a place on the internet where a project's code and files are stored. Think of it like a Google Drive or Dropbox folder, but built for code.
+- **HDSx workspace**: the starting template repository the course set up. It has templates for all the assignments.
+- **Beyond this course**: you can create a private repository for each of your courses and back up all your work there, including Word docs, PDFs and slides. It's free and roughly unlimited, but needs a bit more technical work. The web view won't open a PowerPoint, but you can always download the original.
+- **The web copy is the master copy**: what is on the GitHub website is the final result and the only thing that gets graded. The instructor's analogy: a recording sitting on his laptop doesn't exist for students until he publishes it online.
+
+> [!WARNING]
+>
+> If your work is only on your computer or in your Codespace and does not appear on the GitHub website, it cannot be graded.
+
+### 5. Two saves: saving vs Git checkpoints (commits)
+
+*00:17:19–00:21:24*
+
+- **Opening a Codespace**: on the repository page, the green **Code** button has a **Codespaces** tab. It opens the repository's folder in a coding environment where you can write prose, run code and load data. The analogy: double-clicking a file in Google Drive opens it.
+- **Git**: the *version control system* the course uses. It records checkpoints of your project, like Google Docs' or Dropbox's "restore from earlier version". This is different from Ctrl+Z, which disappears when you close the tab.
+- **Manual checkpoints**: Google Drive and Dropbox checkpoint automatically every 10–15 minutes. Git never does. A checkpoint is called a **commit**, and you have to make every one yourself.
+- **Why bother**: if your laptop breaks or your code stops working, you can roll back to an earlier commit. The same works for regular schoolwork, for example keeping both the original and the annotated version of a set of slides.
+
+> [!WARNING]
+>
+> Just because you hit Ctrl/Cmd+S, see the file, and your code works does **not** mean it has been committed. The instructors can only see what has been committed and pushed. You have to save twice.
+
+### 6. Forking the HDSx workspace
+
+*00:21:24–00:25:57*
+
+- **Fork**: your own copy of someone else's repository. Picture a main road (the course template) and a fork in it where you go your own way. You fork so that students aren't all working in the instructors' copy.
+- **How**: while logged into GitHub, open the HDSx workspace link (link 2 in the Canvas announcement) and click **Fork** at the top of the page.
+  - Keep the name `HDSx-workspace`.
+  - Make sure the owner is **your** username.
+  - Leave the other fields at their defaults and click **Create fork**.
+- **Check**: the account name at the top of the page changes from the course account to yours. The fork counter on the original repository goes up as students fork it.
+- **One fork per name**: you can't fork the same repository twice under the same name. A classroom organization might be set up later for the group assignment.
+- The steps are in the textbook if you lose track.
+
+> [!WARNING]
+>
+> When you work on code, make sure you are in the copy that shows **your** username, not the course's original.
+
+### 7. README files and documenting your project
+
+*00:25:57–00:30:50*
+
+- **The assignment file**: there is no folder literally named "assignment one". Assignment 1 is the **practice report**.
+- **README**: if GitHub sees a file named `README` (here `README.md`), it renders it nicely below the file list. It is "the file you should read": it documents the project and its folder structure.
+- **AI-written documentation**: ChatGPT or Claude can draft much of a README, especially from a public repository URL, but only if you actually read and check the output.
+- **Document generously**: write down even the sequence of buttons you click. Notes in the README travel with the project, so they're there on a new laptop, six months later, or when you share the project.
+
+> [!WARNING]
+>
+> Never put a password or key in your repository. Repositories are public by default, and deleting the line later does not remove it from the Git history. This is one of the ways passwords and keys get leaked. If it happens, tell the instructors; there are ways to remove things from history.
+
+### 8. The data folder and relative paths
+
+*00:30:50–00:32:40*
+
+- **Dataset location**: the data for this assignment is at `data/patients.csv` inside the repository.
+- **Starting point**: in the Codespace, the starting point for any relative path is the project folder itself. To reach the data you go into `data` and find `patients.csv`.
+- **Why the online setup helps**: there's no Desktop or Downloads folder to dig through, and moving files around a personal laptop can't break the path.
+- **Link to last week**: this is where the relative/absolute path discussion pays off. The report loads this file by its relative path.
+
+### 9. Anatomy of a Quarto document
+
+*00:32:40–00:36:57*
+
+- **`practice-report.qmd`**: the most important file for today. If you ignore the code-looking parts, it reads like an ordinary document.
 - **YAML header**: the settings block at the top of the file.
-  - The practice report sets `title` ("My First Report"), `author` (change this to your name), and `format`.
-  - `format` can be `html`, `pdf` or Word. More than one format can be listed.
-- **Code chunk**: three backticks followed by `{r}`, then the code, then three closing backticks. Everything inside runs as R code.
-  - The backtick key is to the left of `1` on a US keyboard.
-  - Chunk options let you show or hide the code and/or its output.
-  - VS Code shades chunks with a different background colour. If a large area is oddly shaded, you've probably missed a backtick.
-- **Rendering**: turning the source document into the final output, like exporting a video from its timeline. The rendered file includes each code chunk's output.
-- **HTML vs PDF**:
-  - HTML opens in a browser and can hold interactive figures. It is common among data scientists, and GitHub can host it for free.
-  - PDF has fixed pages, so it is easy to print and easy for anyone to open.
-  - A PDF is made via an intermediate `.tex` file.
-  - One source document can produce every format, which is the main benefit of working in source form.
-- **`embed-resources: true`**: makes the HTML **self-contained**. Figures (e.g. a PNG) are encoded directly inside the file, so you can share a single file.
-  - The trade-off is file size. The practice report was about 1.2 MB.
-  - Assignment 2's template does not embed resources, so rendering it creates a separate folder of figures, and you will need to commit those files too.
-- **Rendering does not update automatically.** After you edit the `.qmd`, you must re-render. Re-rendering overwrites the existing HTML.
+  - `title` ("My first report");
+  - `author` (replace it with your name);
+  - `format`, for example HTML. The same document can also be rendered to PDF or a Word document.
+- **HTML vs PDF**: PDFs are "what you see is what you get" and have pages, which is good for printing and handouts. Data scientists often share HTML reports because they open in a browser and can hold interactive figures.
+- **Markdown syntax**: a line starting with `#` becomes a heading, and `**word**` makes a word bold. Writing the source instead of clicking buttons means one source document can be turned into slides, Word, PDF or HTML.
 
-### 6. The practice report's R code
+### 10. Line breaks in source files
 
-- The report reads `data/patients.csv` into a variable called `patients`.
-  - Because the Codespace starts in the project folder, the relative path is just `data/patients.csv`. There is no Desktop or Downloads folder to hunt through.
-- `head()`: shows the first six rows of a dataset.
-- `hist()`: draws a histogram.
-- `summary()`: gives summary statistics for every column of a dataset.
-- **Code runs top to bottom.** Running `summary(patients)` in a freshly started R session gives an error that the object `patients` is not found. The line that reads the data hasn't been run yet.
-  - The fix is to run the cells in order. **Run All Cells** in the command palette runs the whole document from top to bottom.
+*00:36:57–00:39:49*
 
-### 7. Working in VS Code / GitHub Codespaces
+- **One sentence per line**: the instructor puts a line break after each sentence. In Markdown, a single line break does not create visible space; you need a blank line to start a new paragraph.
+- **Line numbers**: every line in a source file has a number. "Line 15" is a precise reference, unless line 15 holds a 500-word paragraph.
+- **Tracking changes**: Git marks changes line by line, so short lines make it much easier to see exactly what changed (see theme 14).
+- **Convention**: many people keep lines to around 80 characters, much like the page width of a printed book, so your eyes move left and right less.
 
-- **GitHub Codespaces**: a cloud computer with R, Python and Quarto preinstalled, opened from your fork via **Code → Codespaces → Create codespace on main**.
-  - The first setup took about seven minutes.
-  - The GitHub Student Developer Pack (from week zero) helps with access.
-- **Explorer (file panel)**: on the left. It shows the same files as the GitHub repo view.
-- **Command palette**: Ctrl+Shift+P (Windows) or Cmd+Shift+P (Mac). You can also type `>` in the top search box. Type to filter commands, e.g. "Quarto" → **Quarto: Render Document**.
-- **Restricted Mode**: if you see it, click **Manage → Trust Folder**. This restores syntax highlighting and other features.
-- **Running code interactively**:
-  - Click **Run Cell** above a chunk, or select code and press Cmd/Ctrl+Enter or Shift+Enter.
-  - The output appears in the console at the bottom.
-  - Figures may not display in the browser-based environment. Render the document to see them.
-- **Two different consoles**, which is easy to confuse:
-  - **Terminal**: the prompt shows your username and folder. You type commands to the (remote) computer itself.
-  - **R console**: the prompt is a simple `>`. You type R code.
-  - R code pasted into the terminal won't work, and the reverse is also true.
-- **Restarting R cleanly**: click the **trash-can** icon to kill all terminals, then run your code again from the top. The first R code you run starts a fresh R session.
-  - This matters because testing code out of order can leave things in a state you don't understand, such as accidentally setting `patients` to the number 3.
-  - When asking for help, say that you restarted and reran everything, and share the current error message.
-- **Shut down when done**: close the Codespace tab. It also shuts itself down after a few minutes of inactivity. A stopped server needs to boot up again next time.
+### 11. Code chunks: mixing prose and code
+
+*00:39:49–00:44:15*
+
+- **Last week's code**: the only code seen last week was the line that reads the CSV file into a variable called `patients` (around line 24 of the report). The instructor noted in passing that this function is technically not the tidyverse one.
+- **Code chunk syntax**: three backticks followed by `{r}` start a chunk, and three backticks end it. On a US keyboard the backtick key is to the left of the 1. Everything in between is run in the named language.
+- **Data storytelling**: prose, code and the code's output live in one document. The instructor's example was a map, generated with R, of where the city's cherry blossom trees are planted.
+- **Display options**: a chunk can show both code and output, hide the code and show only the output, or show the code and hide the output, depending on the story you're telling.
+
+### 12. Launching the Codespace
+
+*00:44:15–00:51:37*
+
+- **Steps**: in your fork, click **Code** → **Codespaces** → **Create codespace on main**.
+- **It takes time**: the first launch installs everything needed to render the report. It took about seven minutes in class, so start it early.
+- **Raw source vs computing environment**: viewing a file on GitHub shows its raw source. The Codespace is where code can actually run.
+- Students launched their Codespaces during a five-minute break, and the instructor answered questions (see Questions).
+
+### 13. Navigating VS Code: files, the command palette and Markdown preview
+
+*00:51:37–00:58:45*
+
+- **VS Code**: the editor the Codespace runs. The **Explorer** (file icon) on the left lists exactly the same files as the repository's web page.
+- **Command palette**: View → Command Palette, or Cmd+Shift+P (Mac) / Ctrl+Shift+P (Windows/Linux). It is a search box for every command in the editor.
+  - If you forget Shift and get a different box, press Escape and try again, or type `>` at the start of the box.
+- **Markdown preview**: type "preview" and choose **Markdown: Open Preview** to see `README.md` rendered, with bold text and headings.
+- **Word wrap**: the editor can wrap a long line visually, but it is still one line. Turning wrap off shows how a 500-word line runs off the screen, which is why the instructor uses line breaks.
+- **Quarto**: `.qmd` means Quarto Markdown. Quarto is a technical-writing tool that weaves together prose, code and code output, and it can build whole websites; the instructor's website is one. GitHub offers free hosting for websites.
+
+### 14. Rendering the report to HTML and PDF
+
+*00:58:45–01:10:00*
+
+- **Restricted Mode**: if VS Code shows "Restricted Mode", click **Manage** → **Trust Folder**. Colour highlighting and other features then come back.
+- **Visual cues**: code chunks get a different background colour. If ordinary text suddenly gets a chunk background, you have probably forgotten or misplaced a backtick.
+- **Rendering**: turning the source into the final document, like exporting a video from its timeline. Open the command palette, type "Quarto", choose **Quarto: Render Document**, and pick a format (for example HTML, or "all formats").
+  - The output panel shows each chunk running, then a line saying the output file was created; `practice-report.html` appears in the file panel.
+- **What the rendered report shows**: the title and author from the YAML header, the headings, the prose, each R chunk, and its output under it.
+  - `head()` shows the first six rows of `patients`.
+  - `hist()` draws a histogram.
+- **One source, two outputs**: the instructor rendered the same `.qmd` to PDF on his own machine and compared it side by side with the HTML. The default PDF template looks a bit different. To make a PDF, Quarto first converts the document to a `.tex` (TeX) file. The instructor prefers HTML, but not everyone knows how to open it.
+- **Not yet on GitHub**: after rendering, refreshing the fork's web page shows that the new HTML file isn't there. This is the two-save problem again.
+
+### 15. Staging, committing and pushing
+
+*01:10:00–01:22:11*
+
+- **Source Control panel**: the left-sidebar icon that looks like a graph with circles. It lists every file you have created or changed in the Codespace.
+- **Diff**: click a file to see what changed. Added lines are green and removed lines are red. With one-sentence lines you can see exactly what changed; a 500-word line turns into one giant red block.
+  - The instructor noted that AI tools often make massive changes that nobody reviews, and small diffs are what make review possible.
+- **Staging**: click the **+** next to a file to mark it for the next commit, and **−** to unstage a file you added by accident. This lets you leave scratch files or failed outputs out of your homework.
+  - For this week you only need to stage the rendered HTML, plus the `.qmd` once you've edited it. You can ignore other files Quarto creates.
+- **Commit message**: type a short message that describes what you did, such as "quarto render practice report to HTML", then click **Commit**.
+  - Messages build the project history. "snapshot one, snapshot two" tells you nothing when you need to find the commit before you accidentally deleted something.
+  - The instructor showed the history of one of his textbooks: his messages, a robot emoji marking work done with AI, and a co-instructor's commits, which show at a glance who changed what.
+- **Push**: committing is still not enough. Click the **⋯** (three dots) menu and choose **Push** to send your commits to GitHub.
+- **Check it worked**: refresh your fork's web page. The file should be there with a recent timestamp ("a minute ago").
+
+> [!WARNING]
+>
+> Don't forget to commit **and** push at the end. Work that hasn't been pushed to your repository is not what gets graded. Make commits more often than you think you need to.
+
+### 16. Assignment 1 tasks and discarding changes
+
+*01:22:52–01:27:00*
+
+- **Tasks in the practice report**:
+  - change the author to your actual name;
+  - render and submit the HTML report, as just demonstrated;
+  - edit the `.qmd` to add a section called "My Notes" (what you learned in class), then re-render;
+  - add a small R calculation in a code chunk; even `3 + 3` is fine.
+- **Two files this time**: after adding notes, you should stage two files, the changed `.qmd` source and the re-rendered HTML.
+- **Discarding changes**: if unwanted edits appear (the instructor's example: a younger sibling typing in your file), right-click the file in Source Control and choose **Discard Changes**. The file returns to its last committed state.
+- **Habit**: when you have written code you're happy with, run through the commit cycle, so you can always undo later mistakes.
+
+### 17. Viewing the HTML and self-contained reports
+
+*01:34:36–01:38:19*
+
+- **The workaround**: the browser-based Codespace won't open a website inside a website. Right-click `practice-report.html` in the file panel, choose **Download**, and open it from your Downloads folder. The textbook has a video walkthrough of this.
+- **`embed-resources: true`**: a setting in the report's YAML header. It packs the figures and styling into the single HTML file.
+- **Under the hood**: open the HTML source and the figure appears as a huge block of encoded text, the PNG converted for the web.
+- **Trade-off**: you get one file you can share, but a larger one (1.2 MB here, and bigger with interactive figures).
+
+### 18. Running code interactively in VS Code
+
+*01:38:26–01:44:55*
+
+- **Pre-installed languages**: the Codespace already has R and Python. Python will be used in a couple of weeks for a small assignment, and setting it up locally is harder, which is part of why the environment is provided.
+- **Running chunks**: each code chunk has a **Run Cell** button. You can also select code and press Cmd/Ctrl+Enter or Shift+Enter to send it to the R console.
+- **`summary()`**: given a data frame, it reports summary statistics for every column. The instructor added `summary(patients)` at the bottom of the report.
+- **Order matters**: running `summary(patients)` in a freshly started R gave an error that the object `patients` was not found, because the chunk that reads the data hadn't run yet. Run the chunks from the top, or use **Run All Cells** from the command palette.
+- **Figures**: when chunks run interactively in the browser, plots may not pop up. Render the document and download the HTML to see them.
+
+### 19. Re-rendering and pushing your edits; the other assignments
+
+*01:44:02–01:47:47*
+
+- **Re-render after editing**: changing the `.qmd` does not change the HTML. Render again, then stage both files together. Nothing stops you rendering right before you commit, so the source and output stay in step.
+- **Final cycle**: stage, commit (for example "do assignment one"), push, and refresh GitHub to check the timestamp.
+- **Timestamp check**: if the page still says "five minutes ago" when you know you just pushed, look at your files again. What is on GitHub should match your Codespace.
+- **Later assignments**: the other non-project assignments already have folders in the workspace, and you work in those folders directly. Assignment 2's YAML says `format: html` without embedded resources, so rendering creates a separate folder of figures. You may need to commit more files; more on this in Assignment 2.
+
+### 20. Terminal vs R console, and restarting R
+
+*01:47:47–01:52:43*
+
+- **Two consoles**: the bottom panel can be in either of two modes.
+  - The **terminal**: its prompt shows your username and the folder name. Here you type commands to the operating system of the remote computer.
+  - The **R console**: its prompt is just `>`. Here you run R code.
+- **Common confusion**: R code pasted into the terminal won't work, and terminal commands won't work in R.
+- **Restarting R**: if you have been running code out of order (for example you accidentally set `patients` to the number `3`), click the **trash can** to kill the terminals. Then run your R code again from the top; R starts fresh.
+- **When asking for help**: say that you trashed the terminals, reran everything from the top, and what error you got.
+
+### 21. Wrap-up, submission and next week
+
+*01:52:52–01:56:04*
+
+- **Submission**: submit the URL of your fork. The instructors grade what is in the online Git repository.
+- **Shut down your Codespace**: close the Codespace tab when you're done. It shuts itself down after a few minutes of inactivity. There is also a way to shut down the server formally, but then it has to boot up again.
+- **Next week**: the class starts using Copilot inside Codespaces to generate R code, and goes through its output piece by piece to understand and check it.
+- **Work time**: the rest of class (about an hour) was for finishing the assignment, with the instructor walking around to help.
+
+## Code from class
+
+### Running R in the practice report
+
+```r
+summary(patients)   # summary statistics for every column; only works after the chunk that reads data/patients.csv has run
+3 + 3               # the kind of small R calculation the assignment asks you to add in a chunk
+```
+
+The report's existing chunks read `data/patients.csv` into `patients`, show the first six rows with `head()`, and draw a histogram with `hist()`. Their exact arguments weren't shown clearly enough to reproduce here; see the file in your fork.
+
+### What went wrong live
+
+- **The HTML wouldn't open in the browser Codespace**: double-clicking, "open with", and VS Code's built-in Simple Browser all failed. A pop-up blocker may also have been involved. Fix: right-click `practice-report.html`, download it, and open it locally.
+- **The PDF render failed**: the instructor had added a `pdf: default` line to the YAML header, and the render produced a `.tex` file but no PDF. He used the Source Control diff to spot the added line and deleted it rather than commit it. He left the failed output unstaged.
+- **`patients` not found**: running `summary(patients)` before the data-loading chunk. Fix: run the cells from the top, or use **Run All Cells**.
 
 ## Questions
 
-- **Q:** For saving the practice report, do we make a copy of it in the assignments folder, or edit this one?
-  **A:** Just edit the existing practice report. Later assignments will be done in their own folders.
-- **Q:** Where is the render button? Is it safe to press it?
-  **A:** There isn't a render button in this setup. Render through the command palette (Ctrl/Cmd+Shift+P → **Quarto: Render Document**) and choose the format.
-- **Q:** (Troubleshooting) After rendering, the HTML report didn't open. The pop-up was blocked, and double-clicking or VS Code's built-in "simple browser" didn't work.
-  **A:** Opening a website inside a browser-based editor doesn't work well here. Instead, right-click the rendered `.html` file in the file panel, choose **Download**, and open it from your Downloads folder. The textbook has a video walkthrough of this.
-- **Q:** If we edit the source file after rendering, does the rendered output update automatically?
-  **A:** No. You have to re-render the `.qmd`. Re-rendering overwrites the existing HTML file.
+- **Q:** Should we copy the practice report into the assignments folder, or edit it where it is?
+  **A:** For now, edit the practice report directly to keep things simple. Later reports will be done in the assignments folder.
+- **Q:** A student had opened their fork but was still looking at the raw files rather than a working environment.
+  **A:** On GitHub, clicking **Code** and viewing files shows the raw source. Going through **Code → Codespaces** opens the computing environment, which installs everything needed.
+- **Q:** If we edit the source `.qmd` after rendering, does the HTML update automatically?
+  **A:** No. You have to render again, and re-rendering overwrites the existing HTML. The instructor suggested `quarto preview` might give a live-updating view, but didn't confirm it.
+- **Q:** (question inaudible) How can we see the rendered HTML if it won't open inside the Codespace?
+  **A:** Right-click the HTML file in the file panel and download it, then open it from your Downloads folder. This is how the course has you check your work, and the textbook has a video walkthrough.
 
 ## Assignments
 
-- [ ] **Assignment 1 (practice report)**, due this week (see the syllabus/Canvas for the exact date):
-  - [ ] Fork the HDSx workspace repo into your own account and open it in GitHub Codespaces.
-  - [ ] Change `author` in the practice report to your real name, render it to HTML, then stage, commit and push the HTML.
-  - [ ] Add a **My Notes** section with what you learned in class, and add an R chunk with a small calculation (e.g. `3 + 3`, or `summary(patients)`).
-  - [ ] Re-render. This time stage **both** the `.qmd` and the updated `.html`, then commit and push.
-  - [ ] Refresh GitHub to confirm the files have a recent timestamp.
-  - [ ] Submit the URL of your fork.
-- [ ] Close your Codespace tab when you finish working.
+- [ ] Assignment 1 (practice report), due this week (no date stated in class): fork the HDSx workspace, put your name in the author field of `practice-report.qmd`, add a "My Notes" section and a small R calculation, render to HTML, then stage, commit and push both the `.qmd` and `.html`. Submit your fork's URL.
 
 ---
 
-- prompt: prompt-notes.md @ b25c25f
-- prompt-hash: 368fbd6dc3ac
+- prompt: prompt-notes.md @ 47ff9ea
+- prompt-hash: d3f96f95a529
 - model: claude-opus-5-5 (requested: opus)
 - backend: claude
 - inputs: transcript-plaud.md
-- generated: 2026-09-24
+- generated: 2026-12-02

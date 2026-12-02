@@ -1,251 +1,382 @@
-# Defining a Cohort, Checking Missingness and Building a Table 1 with an AI Agent
+# Week 7: Building a Cohort, Missingness Table and Table 1 with an AI Agent, then Auditing It
+
+Date: 2026-10-27
 
 Instructor: Daniel Chen
 
 ## Summary
 
-This Week 7 session built the evidence behind a descriptive health analysis using the NHANES Health Equity classroom dataset. Working in GitHub Codespaces with the Copilot agent, the instructor wrote detailed natural-language prompts instead of code. The steps were:
+This session worked through the first stage of a descriptive health analysis on the NHANES Health Equity classroom dataset, the material for Assignment 6 and Milestone 2. The goal was a cohort table, a missingness table and a "Table 1" demographic summary. The instructor did not write the code by hand. He wrote detailed prompts for the GitHub Copilot agent, then read the code it returned line by line. He checked filter boundaries (`>=` versus `>`), the denominators of percentages, the use of `na.rm = TRUE`, which data frame each calculation used, and whether table labels matched the statistic actually computed. The message he repeated all session was that the code is now nearly free, so the student's job is the thinking: knowing what to ask for, what result to expect, and how to prove the result is right.
 
-- restrict the data to an adult cohort aged 20 to 80;
-- count the rows before and after that restriction;
-- tabulate missing values for key variables;
-- produce a "Table 1": a demographic summary of N, mean (SD) of BMI and mean (SD) of age by income group.
+He also spent a long time on what a descriptive table can and cannot claim. The analysis is unweighted, so it ignores the NHANES survey design and cannot describe the US population, let alone Canada's. It is descriptive, so the word "cause" is a red flag. Missingness has to be counted and reported before rows are dropped, and its pattern matters. He covered how to read N, mean, SD, median and IQR, and why a small gap between group means is not evidence of a difference.
 
-At each step he read the generated code against what he had asked for. He checked whether the filter used `>=` or `>`, which data frame the denominator came from, and whether `group_by()` appeared where he expected a grouping.
+The last part of the session moved from writing code to reviewing it. He showed that the agent can quietly read raw data, which is a data-leakage risk with real health data. He explained why long chats drift and why a fresh chat is better for review. He then had Claude audit a deliberately flawed document against the four audit categories: correctness, reproducibility, interpretation and stewardship. A specific, structured review prompt found far more problems than a generic "what do you think?". Students ended the session running the same review on the planted-error starter in their own Codespace.
 
-A recurring theme was that code which runs is not necessarily correct. He showed several silent failures, none of which produced an error:
+## Key takeaways
 
-- a table computed on the full dataset instead of the cohort;
-- labels that no longer match the numbers after values are swapped;
-- missing values dropped at the top of a script;
-- an AI that "interprets" results without ever seeing them.
-
-Two warnings were repeated throughout. First, this analysis is **unweighted**: it ignores the NHANES survey weights, so the numbers describe the prepared classroom dataset and not the US population, let alone Canada. Second, nothing in a descriptive table, or in any statistical model on its own, shows that one thing **causes** another.
-
-The session ended with a reproducibility check (rendering from a clean slate) and an AI-assisted audit. The instructor opened a fresh chat and asked the AI to review a deliberately flawed document under four headings: correctness, reproducibility, interpretation and stewardship. Students were asked to repeat this on the planted-error starter file in their own Codespace. This work feeds Assignment 6 and Milestone 2, which are the first graded pieces of the course.
+- Code that runs without red error text can still be wrong, so check every filter boundary, denominator, data frame and label yourself.
+- Count and report missingness, including disguised codes like `99` or the string `"NA"`, before you drop any rows, and never drop all missing values at the top of the document.
+- This week's Table 1 is descriptive, unweighted and non-causal: it describes the classroom dataset, not US (or Canadian) adults, and nothing in it shows that income causes BMI.
+- Write prompts the way an instructor writes homework instructions: name the data frame, the exact condition, the output variable names and the final goal.
+- Before running code, write down what you expect to see (how many rows, whether any `NA` should appear) so that a surprise tells you something is wrong.
+- Start a fresh chat for a review, and give it specific criteria, because long conversations drift and generic prompts produce generic reviews.
+- Agents may read and print your raw data to the chat, so never let row-level sensitive data reach an external model.
 
 ## Knowledge Points
 
-### 1. Codespace setup changes this week
+### 1. Resetting the Codespace and why it broke last week
 
-- **Start a fresh Codespace**: the course environment changed, so delete your old Codespace and start a new one.
-- **Trust Folder and Continue**: when the new Codespace loads, click this button. If you click Cancel or the X, VS Code opens in "restricted mode" and things such as syntax colouring stop working.
-  - To fix it afterwards, go to *Manage* and trust the workspace. The textbook has screenshots.
-- **Why things broke last week**: an extension update broke the environment. Each new container installed the newest versions automatically.
-  - The fix was to pin the versions in the dev container configuration (the file that describes how the Codespace is built).
-  - The instructor did this by describing the problem to Claude rather than reading the dev container documentation himself. He used it as an example of the course's approach: know *what* needs doing, and let the AI work out *how*.
-- **Rendering**: use `quarto render`, not `quarto preview`.
-  - You still get asked whether you want HTML or PDF. For PDF, choose the first option, Typst. It supports extras such as emojis. LaTeX still works.
-  - Rendered PDFs and HTML files now open properly inside the Codespace, through a PDF-viewer extension, and figures should display.
-- **Why we use Codespaces at all**: mainly so you get a built-in AI chat without paying for a subscription to an AI provider.
+*00:00:30–00:04:38*
 
-### 2. Looking at the data on first load
+- **Group check**: students in groups two or five were asked to tell the instructor, because groups were being rearranged.
+- **Fresh Codespace**: students should have deleted their old GitHub Codespace and started a new one. When it loads, click **Trust Folder and Continue**.
+  - If you click cancel or the X instead, VS Code opens in **restricted mode**. A sign of this is that files are not colour-coded even though they have the right file type. To fix it, go to **Manage** and trust the workspace. The textbook now has screenshots of this.
+- **What broke last week**: an extension update broke the environment. Each new Codespace installed the newest versions of everything, and those versions did not work together. Students still on an older Codespace may not have seen the problem.
+- **The fix**: the instructor had Claude **pin** the extension versions in the dev container configuration, so that every new workspace installs the same known-good versions instead of the latest ones.
+  - He did not know the dev container spec himself. He described the problem and the outcome he wanted, and let the model handle the syntax. That skill, knowing what to ask for, is what the course is training.
 
-- **`glimpse()`**: a tidyverse function that gives a quick overview of a data frame. The NHANES data had about 105,000 rows and 18 columns. For each column it shows the type, the first few values and any missing values.
-- **`library(tidyverse)` start-up text**: loading the tidyverse prints a list of which packages were loaded. This is normal and not an error.
-- **Real missing values vs. look-alikes**: R shows a true missing value as a red `NA`.
-  - If you see the plain text `"NA"`, or an empty string, R does **not** treat it as missing.
-  - You then need to fix how the data is read in, or add a cleaning step that converts these to `NA`.
-  - Otherwise counts can split into two "NA" groups in your tables and figures.
-- **⚠️ Coded missing values**: in a lot of health survey data, missing is recorded as a number such as `99`.
-  - A dataset that "has no missing values" may simply have missingness hard-coded as a number.
-  - Check the codebook (the document describing each variable and its codes) from the original source.
-  - An AI told to "deal with missingness" will not necessarily catch this.
-- **Variables used today**: income group (`IncomeGroup`), `BMI` and `Age`. Education and marital status also have missing values.
+### 2. Rendering with Quarto in the new environment
 
-### 3. Prompting an agent well
+*00:04:38–00:07:15*
 
-- **Write a lot of words, not just "analyse this"**: a vague prompt gives vague results. The instructor now dictates most of his prompts with a microphone shortcut.
-- **What a good prompt contains**:
-  - **The data frame to use, by name.** If you don't name it, the agent may use the full NHANES data instead of your cohort.
-  - **What the dataset is.** Naming it as NHANES lets the model draw on what it knows about common variables and cohorts. Be skeptical of this knowledge, though. In a talk the instructor mentioned, a well-known dataset had a relationship deliberately reversed (horsepower vs. miles per gallon), and the model still reported the original, unaltered relationship.
-  - **Exact filter conditions**, e.g. `Age >= 20` and `Age <= 80`.
-  - **Exact output names**, e.g. save the result as `analysis_df` and the count table as `cohort_counts` with two rows. Otherwise the agent may overwrite your original data or invent column names. Specific names make the work reproducible.
-  - **The goal in the field's own terms**, e.g. "write a Table 1-style summary". If you forget the jargon, "a demographic summary" works too.
-  - **Context reminders**, e.g. "unweighted". These remind *you* as much as the model.
-  - **Style constraints**, e.g. "use tidyverse". Without this you may get base-R code full of `[ ]` and `$`. That code may be correct, but you will find it harder to read and maintain.
-- **Think like an instructor writing a homework spec**: say what you want and how the result will be judged.
-- **Predict the code before you read it**: if you asked for a breakdown by a variable, expect to see `group_by()` and `summarise()`. If you don't see them, find out why.
-- **Watch where the agent edits**: it can change several places in your document at once. One example is adding a "drop all missing rows" step at the very top, which silently turns your missingness table into all zeros.
-- **Ask for small chunks**: long generated blocks are hard to review. Prompt in small steps, run each one, understand it, then continue.
-- **Planning documents are context**: the course's planning documents give the model background on your project.
-  - If your plan changes, ask the model to update those documents and review its changes.
-  - Out-of-date documents feed the model out-of-date context.
+- **Use `quarto render`, not `quarto preview`**. You still get a prompt asking whether you want HTML or PDF.
+- **PDF engine**: choose **Typst** (the first option). LaTeX still works, but Typst supports extras such as emojis.
+- **Viewing output**: rendered PDFs now open as normal PDFs instead of raw HTML. A PDF-viewer extension was added so PDFs also display inside VS Code. Rendered figures should now appear too.
+- **Why the course uses Codespaces**: the environment now behaves much as a local install would. The main reason for staying in Codespaces is the built-in chat window, so students do not have to pay for a subscription to an LLM provider.
 
-### 4. Defining and documenting a cohort
+### 3. Assignment 6 and Milestone 2 ([Links](https://ehsanx.github.io/HDSx/weeks/week07-eda-ai-audit/#links))
 
-Textbook: [Cohort and Missingness](https://ehsanx.github.io/HDSx/weeks/week07-eda-ai-audit/eda02-cohort-and-missingness.html)
+*00:07:15–00:09:31*
 
-- **Cohort**: the group of records included in the analysis after stated restrictions. Here, the cohort is adults aged 20 to 80.
-- **⚠️ `>` vs `>=`**: "age greater than 20" excludes every 20-year-old. If you dictate prompts, check that the code says `>=` and `<=` where you mean inclusive.
-- **`filter()` drops rows where the condition is `NA`**: rows with missing `Age` disappear.
-  - This does **not** remove missing values in other columns. Missing values remained in BMI and income after the filter.
-  - The instructor spot-checked the `Age` column himself rather than taking the agent's word for it.
-- **Cohort counts table**: about 105,000 rows before the filter and about 57,000 after.
-  - This is a flow diagram in text form.
-  - In health research, especially clinical trials with inclusion/exclusion criteria, report how many people you started with, how many left at each step and why, and how many remain.
-  - A step that removes, say, 60% of people is itself worth investigating.
-- **Counting people**: this assumes one row per person. Otherwise count unique IDs.
-- **Verify, don't assume**: be skeptical of the AI *and* of your own thinking. Write checks into your code or prompt. For example, after the age filter there should be no 19-year-olds and no `NA` ages.
+- **This week's work** is [Assignment 6 — EDA and AI Audit](https://ehsanx.github.io/HDSx/assignments/assignment06-eda-ai-audit/README.html). It is listed in the Week 7 links on Canvas. You submit it the same way as before, as a URL.
+- **Earlier assignments**: they were ungraded, but they showed as zeros in the gradebook, so the instructor could not tell who had submitted. The TA is changing them to one point each, and grades should appear soon.
+- **Graded from now on**: Assignment 6 is the start of the graded assignments.
+- **Milestone 2** ([M2 — Preliminary Analysis](https://ehsanx.github.io/HDSx/milestones/m2-preliminary-analysis/README.html)) is due next week. Milestone 1 was mostly preparation. In M2, groups start filtering their own proposed data and making tables, which is the work demonstrated today.
+- **Where to find things**: the left-hand side of the textbook has an assignment schedule and the individual assignment pages.
 
-### 5. Missingness
+### 4. The setup chunk and the course's approach to code ([Case Study Data Analysis](https://ehsanx.github.io/HDSx/weeks/week07-eda-ai-audit/#case-study-data-analysis))
 
-Textbook: [Counting missingness](https://ehsanx.github.io/HDSx/weeks/week07-eda-ai-audit/eda02-cohort-and-missingness.html#counting-missingness)
+*00:09:31–00:12:54*
 
-- **Missingness table**: one row per key variable, giving the count and percent missing.
-  - Here BMI was about 2% missing and income group about 10%. Age showed 0 after the filter.
-- **Counting with TRUE/FALSE**: `is.na()` returns `TRUE`/`FALSE` for each value. `sum()` treats `TRUE` as 1 and `FALSE` as 0, so summing gives the number missing.
-- **⚠️ Check the numerator and denominator of every percentage**: the denominator should be `nrow(analysis_df)`, the cohort.
-  - If it were `nrow(nhanes)`, every percentage would come out about half as large, because the age filter removed about half the rows.
-  - This one-word slip is easy to miss inside a large generated block. Weaker or local models are more likely to make it.
-- **Per-column counts don't show overlap**: someone missing both BMI and income is counted in both rows. The table does not show how many rows are missing *either* value.
-- **Why missingness matters**: much of statistics relies on data being collected randomly.
-  - If missingness has a pattern (certain groups are more often missing), conclusions about that variable carry a caveat.
-  - You might decide not to use that variable.
-- **Order of work**: the textbook says to check missingness before anything else, and that is a good rule of thumb. The instructor's own habit is to get to a first figure or model quickly, then go back and check each step. The order you *present* work in can differ from the order you explored it.
-- **Don't drop all `NA`s at the top**: you lose the ability to say where missingness was and which rows were dropped, and at what step.
-  - Some missingness is expected. For example, a pregnancy column will be missing for many rows. If pregnancy is recorded for men, check whether that is a coding problem.
+- **Work from a copy**: copy the assignment into your submission folder and work there.
+- **The setup chunk** lists several candidate paths to the data file, then keeps the one that exists (`candidate_paths[file.exists(candidate_paths)][1]`). This trick lets the same code run on machines set up in different ways.
+  - In your own Codespace you can ask the LLM to remove the extra paths. What matters is the line that loads the NHANES dataset.
+- **This week's goal**: walk through NHANES to define a **cohort** (the group of records included in the analysis after stated restrictions) and build a first demographics table.
+- **The course's emphasis**: the skill is not typing code. It is knowing what to ask for, reading the code you get back, and spotting where it does not match what you asked or could be improved.
+  - You can fix the code by hand, or tell the agent to fix it. As you gain experience you may find yourself editing by hand more often.
 
-### 6. Table 1 and the `mean_sd()` helper
+### 5. First look with `glimpse()` and disguised missing values
 
-Textbook: [Table 1-Style Summary](https://ehsanx.github.io/HDSx/weeks/week07-eda-ai-audit/eda03-worked-example.html#table-1-style-summary)
+*00:12:54–00:19:24*
 
-- **Table 1**: health-research jargon for the demographic breakdown of who is in your study, usually the first table in a paper. It shows N and summary statistics by the group your research question is about (here `IncomeGroup`).
-- **`mean_sd()`**: a small helper function. It returns a text string such as `29.4 (18.1)`, with the mean followed by the SD in parentheses.
-  - It uses `sprintf("%.1f (%.1f)", ...)`, where `%.1f` means "a number with one decimal place".
-  - The result is **text, not a number**.
-  - You can also compute the mean and SD as separate numeric columns first (useful for plotting with error bars), then build the formatted table separately.
-- **`na.rm = TRUE`**: tells `mean()`/`sd()` to ignore missing values. Without it, a single `NA` makes the result `NA`.
-- **⚠️ Leave `na.rm = TRUE` out where you expect no missing values**: if missing values appear, the result becomes `NA`, which works as an alarm that something upstream changed. Code that *fails visibly* when your assumptions break protects you from yourself as well as from the AI.
-- **Write down what you expect before running**: the assignment asks for a comment on the *expected result*. Example:
-  - "three rows: low, middle, high"
-  - "no missing values, because of `na.rm = TRUE`"
-  - "a fourth row would mean missing income is being kept"
-- **Ordering categories**: income groups printed in alphabetical order (high, low, middle), which makes no sense.
-  - The fix is to make `IncomeGroup` a **factor**, R's type for categorical variables, with its levels set to low → middle → high inside `mutate()`.
-  - `mutate()` creates or modifies a column. Look for the word `factor` as your visual cue that the fix is right.
-- **`kable()`** (from the knitr package): turns a data frame into a nicely formatted table in rendered HTML/PDF.
-  - Prettier options include the Great Tables package and the **tableone** package, which produces standard health-paper Table 1s but expects your data in a particular format.
-  - A good prompt is to paste in the package's documentation URL and ask for a Table 1 from your results. The instructor suggested exploring these for the final report.
+- **`library(tidyverse)`** prints a message listing which packages were loaded.
+- **`glimpse(nhanes)`** gives a quick overview: about 105,000 rows and 18 columns, each column's data type, and its first few values.
+- **What a real missing value looks like**: R marks a truly missing value as `NA`, shown in red in the console.
+  - If you see `NA` that is not a red, capitalised `NA`, it is probably the text string `"NA"`. You then need to fix how the file is read, or add a cleaning step that converts `"NA"` strings and empty strings into real `NA` values.
+  - Mis-tagged missing values cause wrong counts. A table or figure can end up with two "NA" categories, one real and one fake. When you see that, a cleaning step was missed.
+- **Special codes such as `99`**: in many health surveys, missing is recorded as a number. A BMI of 99 makes no sense. Go back to the **codebook** (the document that defines each variable and its codes), which may say "99 = missing". Otherwise you may wrongly conclude your data has no missing values.
+- **Columns with missingness used today**: income group (`IncomeGroup`), `BMI`, education and marital status. `glimpse()` happened to show some of the gaps, but it is not a reliable way to check for missing values.
 
-### 7. What each statistic does and does not tell you
+> [!WARNING]
+>
+> Telling an AI to "deal with missingness" does not mean it will catch every form of missingness in your data. It cannot know that your dataset codes missing as `99` or as the string `"NA"`. Read the codebook yourself.
 
-Textbook: [What Each Statistic Claims (and Does Not)](https://ehsanx.github.io/HDSx/weeks/week07-eda-ai-audit/eda04-descriptive-statistics-claims.html)
+### 6. Writing the cohort prompt ([Define the Analysis Cohort](https://ehsanx.github.io/HDSx/weeks/week07-eda-ai-audit/eda03-worked-example.html#define-the-analysis-cohort))
 
-- **N**: how many people in the dataset are in that group (e.g. about 16,500 in the high-income group). It says nothing about whether the group is representative of a population.
-- **Mean**: the centre of the values. In this class, the low-income group had the highest mean BMI (29.4) and a mean age of 47.4.
-- **Standard deviation (SD)**: how spread out values are around the mean, roughly "plus or minus".
-  - The low-income group's age SD was 18.1, wider than the high-income group's.
-  - The instructor's analogy: ages in an undergraduate class have a mean around 20 with a narrow spread. A master's class has a higher mean and a wider spread, because some students have been out of school for years.
-- **Skew**: mean and SD cannot show whether a distribution is lopsided. Plot the distribution (last week's material) to check. Skew can rule out some statistical methods later.
-- **Median**: the middle value when the data is sorted. Report it when there are big outliers, as with Vancouver house prices.
-  - Seeing a median reported hints to readers that there are outliers.
-  - Very different mean and median also signal outliers.
-  - A box plot in ggplot can help identify outliers.
-- **IQR (interquartile range)**: the range of the middle 50% of the data.
-- **Continuous variables in a Table 1**: report mean and SD as standard. Have the other numbers ready anyway, because someone will ask for them.
-- **Quick eyeball check for "small differences"**: add and subtract the SD around each group's mean. If the ranges heavily overlap, don't claim a meaningful difference. This is a rough check, not a statistical test.
-  - Very large samples can detect tiny differences, which may not matter in practice.
+*00:19:24–00:25:39*
 
-### 8. What you cannot claim
+- **New practice file**: the instructor started a fresh Quarto document with a simplified setup and pasted in a prompt based on the textbook.
+- **Prompts are now mostly words**: he dictates prompts with a microphone shortcut. Vague prompts such as "filter and analyse this" give poor results, so say *how* to filter and *what* to analyse.
+- **Describe the dataset** in the prompt, even if the agent might work it out from file names. A description can also let it suggest commonly used variables or cohorts for a well-known public dataset.
+  - **The "flipped data" example**: in a talk the instructor attended, someone took a well-known car dataset and reversed the relationship so that miles per gallon *rose* with horsepower. The LLM still reported the original, real-world relationship. A model may answer from its training rather than from your data.
+- **Be exact about the filter**: adults where `Age >= 20` and `Age <= 80`, inclusive.
+- **Name the outputs**: save the result as `analysis_df`. If you don't, the agent may overwrite `nhanes` or invent a name, which hurts reproducibility. Also ask for a `cohort_counts` table with exactly two rows and named columns, and a separate missingness table. If you don't specify the columns, the model makes them up.
 
-- **⚠️ Unweighted**: analysing survey data without its survey weights gives wrong answers about the population.
-  - These numbers describe the prepared classroom dataset only.
-  - Claims about the population need the survey design: weights, how the data was collected, and missingness patterns.
-- **⚠️ Not Canada**: NHANES is a US survey. Even a properly weighted result would not describe Canadians.
-- **⚠️ Not causal**: correlation, a significant regression coefficient or a figure cannot show causation on its own. Causation depends on experimental design.
-  - "Cause" in an AI's interpretation is a big red flag. The instructor said that if he sees it, he does not believe anything else in the write-up.
-- **Time**: the data is from roughly the 2010s, so 10 to 15 years old. Things have changed since then; for example, US dietary guidance has been redefined in recent years.
-- **"Most of our data comes from the middle-income group"** describes your sample, not America.
-- **Asking the AI to interpret results**:
-  - **Paste the actual table values into your prompt.** If you don't, the agent will either give generic statements with placeholders like "X%", or write and run its *own* code, which you have not reviewed.
-  - Ask a structured question. The example was: "What can this table honestly claim? List three overclaiming risks." Avoid "tell me what you see".
-  - Asking an AI "what are common mistakes people make interpreting this?" is good practice before you present.
+### 7. Causation, survey weights and why missingness comes first ([What "descriptive, unweighted, non-causal" means](https://ehsanx.github.io/HDSx/weeks/week07-eda-ai-audit/eda01-overview-and-goals.html#what-descriptive-unweighted-non-causal-means))
 
-### 9. Silent mistakes that don't throw errors
+*00:25:39–00:31:19*
 
-- **Wrong data frame**: the instructor changed the Table 1 code to use the full `nhanes` data instead of `analysis_df`. It ran without any error, but low-income mean BMI dropped from about 29 to about 25, because children were now included.
-  - Check that the right data frame is used from the very start of the pipeline.
-  - This happens when long chats drift and the model gets confused about which variable you mean.
-- **Flipped labels**: swapping values by hand without swapping their labels produces a table that runs but is wrong.
-- **Copy-paste of rows**: copying a row such as age or BMI can leave its label pointing at the wrong variable or function. Check that each label matches the function that computes it.
-- **Work backwards to verify a number**: ask in turn whether it is labelled correctly, whether it uses the right function on the right variable, whether it is grouped by the right variable, and whether it uses the right data frame.
-- **Asking the AI to check its own work** is like letting the examinee mark their own exam. It is sometimes fine, but **you** are responsible for the output.
+- **Correlation is not causation.** A significant regression coefficient does not show causation either. Showing that one thing causes another depends mostly on experimental design, not on the statistical model.
+- **"Cause" is a red flag**: if an interpretation, from a model or a person, uses the word "cause", the instructor stops trusting the rest of it.
+- **Today's analysis is unweighted**: **survey weights** are part of the NHANES survey design and are what make estimates represent the population. Leaving them out moves the results further from what the survey was designed to measure.
+- **Order of work**: the textbook says to check missingness first. The instructor admits he often gets to a model or figure quickly just to make sure the code runs, then goes back and checks each step. Either way, the missingness check must be done.
+- **Why missingness matters**: statistics rely on randomness in how the data was collected. When you inspect missing rows, you should not be able to find a pattern in *who* is missing. If you can, the missingness is not random. You may decide not to use that variable, or you must state that caveat with any finding.
 
-### 10. Reproducibility
+> [!WARNING]
+>
+> Today's results are unweighted. Analysing survey data without its survey weights gives wrong answers about the population. Nothing from this analysis can be stated as true of the population, and nothing in it shows that one thing causes another.
 
-Textbook: [Reproducibility Notes](https://ehsanx.github.io/HDSx/weeks/week07-eda-ai-audit/eda03-worked-example.html#reproducibility-notes)
+### 8. Reading the agent's code ([Counting missingness](https://ehsanx.github.io/HDSx/weeks/week07-eda-ai-audit/eda02-cohort-and-missingness.html#counting-missingness))
 
-- **Run top to bottom**: exploration leaves code scattered across the chat, the document, and unsaved or undone edits.
-  - The markers re-run your code from your pushed Git repository, so it must run cleanly from top to bottom.
-  - To test this, restart R by closing ("trash can") the R terminal, then use **Run Above** on the last cell, or render the document.
-- **Rendering starts from a clean slate**: `quarto render` runs every cell in order and produces, for example, `today.html`.
-  - Spot-check that the rendered numbers match what you saw interactively. A mismatch means something is out of sync.
-- **Write words with every table and figure**: say what you expect and what to look at. Don't overclaim. You can point the reader to small groups (and, for example, explain why an extreme small group was removed).
+*00:31:19–00:39:43*
 
-### 11. Data stewardship and AI agents
+- **Ask for tidyverse style**: the instructor sometimes adds a line telling the model to write tidyverse code. Without it, the code may work but use square brackets and `$`, a style the class has not learned. Code should be maintainable and readable by others, not only correct.
+- **The agent used Claude Sonnet** that day and read the open file. You can add a file to the agent's context so it is always read.
+- **Check the filter boundary**: the code used `filter(Age >= 20, Age <= 80)`, which matches the prompt. If you dictate "age greater than 20", you get `> 20` and silently lose every 20-year-old. The same applies to the upper bound.
+- **How the missingness code counts**: it goes across each column and tests whether each value is missing, which gives `TRUE`/`FALSE`. Summing logicals counts the `TRUE`s, because `TRUE` counts as 1 and `FALSE` as 0. That is a common trick for counting.
+- **Watch for an unrequested `select()`**: the missingness code kept only a few columns. Ask whether those are the columns you want.
+- **Comparison with a chat window**: the same prompt in the Claude desktop app produced plausible code, even guessing `Age` with a capital A. It has no access to your files, so it is guessing from NHANES being a common dataset, possibly "hallucinating the right answer". On a private company dataset it would invent column names. You would also have to copy and paste the code back yourself. An agent inside the editor avoids both problems.
 
-Textbook: [Stewardship](https://ehsanx.github.io/HDSx/weeks/week07-eda-ai-audit/eda05-ai-audit-categories.html#stewardship)
+> [!WARNING]
+>
+> `Age > 20` and `Age >= 20` are different filters. The wrong one leaves out every 20-year-old and gives no error. When filtering numeric columns, check that the code captures exactly the values you meant.
 
-- **⚠️ Agents read your data**: during class, the agent asked permission to run code that read the raw dataset and printed values so it could read them.
-  - That "Allow?" prompt is essentially the only safeguard against your data being sent to the model provider.
-- **Workplaces**: hospitals often forbid using OpenAI or Anthropic models directly. Organisations instead arrange private or locally hosted models with agreements not to train on their data. Security teams set these up because they assume staff will just click "allow".
-  - How far to trust a provider is your call. The instructor said that if you care, you probably shouldn't trust them.
-- **Personal data**: in this class, clicking allow on the NHANES data is fine. With your own data (even your own grades, which might include your student ID), think about what is being sent.
+### 9. Verifying the agent's claims, and your own
 
-### 12. Chat context and AI review
+*00:39:43–00:43:30*
 
-Textbook: [Four Audit Categories for AI-Drafted EDA](https://ehsanx.github.io/HDSx/weeks/week07-eda-ai-audit/eda05-ai-audit-categories.html)
+- **The agent's claim**: "rows with missing age are dropped by this filter, since `filter()` discards NA conditions." That is true for `Age` only. Other columns in `analysis_df` still contain missing values.
+- **A quick check**: the instructor looked at the `Age` values by hand to confirm there were no `NA`s and none outside 20–80. You can also ask the agent to write code that checks this.
+- **Ask follow-up questions** when a statement is ambiguous. For example: does "no missing values" mean in `Age`, or in the whole data frame?
+- **Be skeptical of yourself too**: his old analysis code is full of checks, for example after filtering on age, "I shouldn't see a 19 here, and I shouldn't see an NA". Now you can write those checks into the prompt and have the agent generate them.
+- **Ask yourself** "how would I convince myself, or someone else, that this worked?"
 
-- **Turn**: one back-and-forth exchange with a model. On every turn the model rereads the whole conversation from the top; it doesn't "remember".
-  - Long conversations on unrelated topics cause drift. Telling it to "disregard the above" still relies on it following that instruction.
-  - With pay-per-token pricing, long chats cost money, because every turn rereads everything.
-- **Context window**: how much information the model can hold in its working memory at once.
-- **Start a new chat for a new task**: type `/clear` or click **+**. Point the new chat at only the file you want it to look at. Do your final review in a fresh chat, so it isn't influenced by side conversations or by code the agent ran on its own.
-- **Structured audit prompt**: ask for separate sections on the four categories:
-  - **correctness**: does the code do what the prose says?
-  - **reproducibility**: would it rerun in a fresh Codespace?
-  - **interpretation**: does the text overclaim?
-  - **stewardship**: are provenance, privacy and data-use boundaries respected?
-  - A structured request gives structured output, with each finding tagged by category and easier to read. A generic "what do you think of this analysis?" did an okay job but missed one problem: the "statistically significant" claim.
-- **What the AI review caught in the deliberately flawed demo document**:
-  - the prose claimed ages 20 to 80, but the final code didn't match;
-  - a column was labelled SD but computed with `var()`, the variance;
-  - all missing values were dropped at the very beginning (`na.omit`), so any missingness table would show zeros;
-  - a comment said the code downloads a fresh copy of the data, but it actually reads a local CSV. This may be acceptable, but comments act as breadcrumbs, so they must match the code;
-  - "differences in BMI are statistically significant, which shows income determines BMI": a causal claim, with no significance test actually done;
-  - "results are complete and publication ready";
-  - it also suggested using survey weights. The classroom dataset has no weight column.
+### 10. Cohort counts and flow diagrams ([Documenting the cohort in code](https://ehsanx.github.io/HDSx/weeks/week07-eda-ai-audit/eda02-cohort-and-missingness.html#documenting-the-cohort-in-code))
+
+*00:43:30–00:47:21*
+
+- **The result**: the "Prepared CSV rows" step was about 105,000 rows. After the age 20–80 restriction, about 57,000 remained, so nearly half were removed.
+- **Document every step**: health analyses report how many people were present at each step, how many left, why, and how many remain. This is what a **flow diagram** shows. The `cohort_counts` table is a flow diagram in text form.
+- **Inclusion and exclusion criteria**: in clinical trials, a study manual defines who may be included. You report counts at each criterion, because readers need to know, for example, how many people had a comorbidity.
+  - A large drop at one step, say 60% excluded, is worth investigating. If the criteria exclude almost everyone, that should trigger a review.
+- **Counting people**: this assumes one row per person. Otherwise, count unique IDs.
+- **State the rationale** for each restriction, for example that the age range matches a study you are building on.
+
+### 11. Planning documents are context for the AI
+
+*00:49:40–00:52:04*
+
+- **Even with an agent**, half an hour went on a handful of lines. Expect the same in milestone work.
+- **Why the course asks for planning documents**: when the agent reads them, it gets background on your research question and your reasons. This is **context**, the information the model has when it answers.
+- **Keep them current**: if your direction changes, tell the model "that was a dead end, I'm going this way now, please update my planning document", then review its changes. Otherwise it will keep reading outdated plans.
+- **Deleting outdated files** is another option the instructor has used. The course does not recommend it.
+- **Good context** helps the model suggest other directions or variables worth exploring.
+
+### 12. Reading the missingness table and checking denominators
+
+*00:52:04–01:00:14*
+
+- **The results**: about 2% of `BMI` was missing and about 10% of `IncomeGroup`. Whether those are problems is a separate question. A zero means no missing values in that column, which confirmed that `Age` was complete.
+- **Per column, not joint**: the table counts missing values in each column separately. It does not tell you how many rows are missing *both* BMI and income, and you cannot get that by adding the columns.
+- **Check the denominator**: the percent missing is `100 * missing_n / nrow(analysis_df)`. If the code had used `nrow(nhanes)`, every percentage would be roughly half as large, because the age filter removed half the rows. A one-word difference like that is easy to miss in a large block of generated code.
+  - A percentage is numerator ÷ denominator × 100. Know which two numbers should go there and check that they do.
+- **Different models make different mistakes**: Sonnet rarely makes this one. A weaker model, such as one running on your own computer, might.
+- **Flipped labels**: when you hand-edit code, for example swapping the order of values, it is easy to flip the numbers but not the labels. The code runs and the table looks fine, but it is wrong, and you may make a backwards claim later.
+
+> [!WARNING]
+>
+> Check the numerator and denominator of every percentage, and check that each count uses `analysis_df` and not `nhanes`. These mistakes produce no error, only a wrong number.
+
+### 13. What a Table 1 is, and prompting for one ([Table 1-Style Summary](https://ehsanx.github.io/HDSx/weeks/week07-eda-ai-audit/eda03-worked-example.html#table-1-style-summary))
+
+*01:00:14–01:07:55*
+
+- **"Table 1"** is health-research jargon for the demographic summary of who is in your study, broken down by the groups you care about.
+- **The `tableone` R package** formats these tables in the standard publication style. A later step could be to give the model the package's documentation URL and ask it to make the table prettier. The instructor suggests exploring such packages for the final report.
+- **What to put in the prompt**:
+  - Name the starting data frame (`analysis_df`, adults 20–80). Otherwise it may use the full `nhanes`, which you might only notice from odd minimum, maximum or mean ages.
+  - Use the term "Table 1-style summary". If you forget the term, say "demographic summary". Always state your final goal and how to reach it, as if you were writing homework instructions for a student.
+  - Say it is **unweighted**. Experienced analysts would assume that, since there is no weight column, but writing it reminds you what you are doing.
+  - Ask for mean (SD) and `na.rm = TRUE`, so summaries ignore missing values. People often add this only after the first table comes back full of `NA`.
+  - Group by `IncomeGroup`. In the assignment, income group is required and you choose one other grouping variable.
+- **Predict the code**: if you ask for a breakdown by a variable, expect to see `group_by()` and `summarise()` somewhere in the code.
+
+### 14. Where the agent edits, the `mean_sd()` helper, and `.by` versus `group_by()`
+
+*01:07:55–01:16:46*
+
+- **Watch where the agent puts changes**: one request can change several places in a document. Section headers help keep it working in the right place.
+- **Don't drop all missing values at the top**: if the agent adds a "drop rows with any missing value" step near the top, your missingness table will then show all zeros, and you can no longer document where rows were lost.
+  - Some missingness is expected. A pregnancy column will be about half empty if the data is half male. A useful check is "do I have pregnant men?", which tells you whether you have a coding problem or real data.
+- **`mean_sd()` helper**: the agent wrote a function that returns a string like `29.4 (6.1)` using `sprintf("%.1f (%.1f)", mean(...), sd(...))`. Here `%.1f` means one decimal place. The first number is the mean and the one in parentheses is the SD.
+  - The result is **text, not a number**. For plotting, keep the mean and SD in separate numeric columns, and build the formatted summary table separately afterwards.
+- **`.by` versus `group_by()`**: the agent grouped with a `.by = IncomeGroup` argument inside `summarise()`. The instructor had never written it that way. He prompted "Can you use group by for income?", and the agent changed it to `group_by()` followed by `summarise()`.
+  - Both work. You can ask for the style you have learned, ask why it chose its version, or edit it by hand.
+
+> [!WARNING]
+>
+> Do not let the agent (or a teammate) drop every row with a missing value at the very top of the document. Your missingness table silently becomes all zeros, and you lose the record of which rows were removed and why.
+
+### 15. Write down what you expect, and use `na.rm` deliberately
+
+*01:16:46–01:21:01*
+
+- **Unsorted groups**: `IncomeGroup` came out in alphabetical order, which is meaningless. It should be low → high or high → low.
+- **Expectation comments**: for the homework, write a short comment saying what result you expect. For example: "three income groups, low/middle/high, so three rows". A fourth row means missing values are being grouped. None of the summaries should be `NA`, because `na.rm = TRUE` is set.
+- **Leaving out `na.rm = TRUE` on purpose**: when a table is built from data you have already cleaned, the instructor omits `na.rm = TRUE`. If an `NA` appears, it tells him that something upstream changed. He doesn't trust himself, let alone the AI.
+- **Design code to fail loudly** when something goes against your expectations.
+
+### 16. Reading Table 1: N, mean and SD ([When to prefer mean(SD) vs median(IQR)](https://ehsanx.github.io/HDSx/weeks/week07-eda-ai-audit/eda04-descriptive-statistics-claims.html#when-to-prefer-meansd-vs-medianiqr))
+
+*01:21:01–01:26:41*
+
+- **Answering questions from the table**: the highest mean BMI was 29.4, in the low-income group. That group's age SD was 18.1, higher than the high-income group's. Its mean age was 47.4.
+- **Standard deviation** describes spread around the mean.
+  - The instructor's analogy: undergraduates in this class probably average around 20 years old with a narrow spread. His master's students are older on average with a wider spread, because some came straight from undergrad and others have been out of school for years.
+- **N** is the number of people in each row, for example about 16,500 in the high-income group.
+- **The standard reporting**: health papers report N plus mean (SD) for continuous variables like BMI and age, broken down by the group in the research question.
+- **The median for skewed data**: with big outliers, such as Vancouver house prices, report the **median** (the middle value). Reporting a median signals to readers that there are outliers. Look for outliers with a plot, such as a `ggplot` box plot, as in last week.
+- **Have extra numbers ready**: reviewers often ask for both mean and median, so as an analyst, calculate both even if only one is reported.
+
+### 17. Reordering income groups with a factor
+
+*01:26:47–01:31:09*
+
+- **Prompt**: "Can you sort the income group by the actual values?"
+- **The agent asked to run R code**. It loaded the tidyverse, read the dataset into a variable `d`, and printed the counts of `IncomeGroup`. Agents cannot see the values in your session, so they print data to the screen and read it back.
+- **The fix**: it found the values low, middle and high (plus missing), then used `mutate()` to make `IncomeGroup` a **factor** with levels in the order low, middle, high. A factor is R's type for categorical variables with an ordering.
+  - Your visual cues: the word `factor` (or `levels`) and `mutate()`, which modifies an existing column.
+- **Small steps make review easier**: long blocks of generated code are hard to review. Prompt specifically so you get fewer lines that you can run, explore and understand.
+
+### 18. What each statistic claims ([The five common statistics](https://ehsanx.github.io/HDSx/weeks/week07-eda-ai-audit/eda04-descriptive-statistics-claims.html#the-five-common-statistics))
+
+*01:31:09–01:36:35*
+
+- **N** only says how many people in this dataset are in the group. It says nothing about whether they represent all low-income people. That needs survey weights, knowledge of how the data was collected, and an analysis of who is missing.
+- **Whose population**: NHANES is a US survey. Even a properly weighted result would not describe Canada.
+- **The mean and SD cannot show skew.** The instructor expects ages in this class to have a slight **skew** (asymmetry), because most students are juniors and seniors. To check for skew, plot the distribution, as in last week. Skew can rule out some statistical methods later.
+- **Median, and comparing it with the mean**: the median is the middle value when values are sorted. If the mean and median are close, outliers are probably not a problem. A large gap means they are.
+- **IQR (interquartile range)**: the range covered by the middle 50% of the data. It is in the textbook and you can prompt for it.
+- **Backup plots**: even when only presenting Table 1, keep distribution plots ready in case someone asks.
+
+### 19. Asking the AI to interpret results, and overclaiming risks ([Interpretation](https://ehsanx.github.io/HDSx/weeks/week07-eda-ai-audit/eda05-ai-audit-categories.html#interpretation))
+
+*01:36:35–01:46:44*
+
+- **Never just ask "tell me what you see."** That is a poor prompt.
+- **Paste in the actual results**: without them, the model either writes and runs its own unreviewed code to recompute the numbers, or gives generic advice with placeholders like "X percent". Pasted output works even if the formatting is messy.
+- **A better prompt**: paste the table, say it is unweighted and descriptive, then ask "What can this table honestly claim? List three overclaiming risks it invites." With the real numbers, the answer used them and stuck to describing the dataset.
+- **Overclaiming risks discussed**:
+  - generalising to the US population, and certainly not to Canada;
+  - reading small gaps as differences. BMI means across income groups were close. A rough eyeball check: if one group's mean ± SD overlaps the other groups, don't claim a difference. Very large samples can detect tiny differences, but spread in the population usually swamps them;
+  - **the age of the data**: the year isn't in the dataset, and the data may be 10–15 years old. Things have changed since, for example US dietary guidance was recently redefined.
+- **Ask the model for common misstatements**. It protects you from making them, and it trains you to question others' presentations, including your future class presentation.
+
+> [!WARNING]
+>
+> If you ask an AI to interpret results without pasting them in, it may write and run its own code that you have never reviewed, and base its conclusions on that. Paste in the results you have already checked.
+
+### 20. Silent errors: labels, `na.rm`, and the wrong data frame ([Three common beginner mistakes](https://ehsanx.github.io/HDSx/weeks/week07-eda-ai-audit/eda04-descriptive-statistics-claims.html#three-common-beginner-mistakes))
+
+*01:46:44–01:52:29*
+
+- **Copy-paste label errors**: when you add a row or swap age and BMI, the label may no longer match the variable or function being computed.
+- **`na.rm = TRUE` drops values**: if you use it, you must already know how many values are missing. If you report "19,000 people", the next question will be "how many did you start with?". Have that calculation ready.
+- **The wrong data frame demo**: the instructor changed the Table 1 code from `analysis_df` to `nhanes`. The code ran without an error, but low-income mean BMI fell from about 29 to about 25, because children and adolescents were now included.
+- **Why it happens**: in a long chat the model can get confused and put in the wrong variable.
+- **Checking backwards**: is the label right, is the right function applied to the right variable, is the grouping right, and is the starting data frame right?
+- **Asking the model to check itself** is like having the examinee mark their own exam. It is sometimes fine, but you are responsible for what you submit, so prompt in small chunks you can review.
+
+> [!WARNING]
+>
+> Running Table 1 on `nhanes` instead of `analysis_df` produced no red text, just a table with different numbers. Code nowadays usually runs; the question is whether it does the right thing.
+
+### 21. Reproducibility and writing interpretations ([Reproducibility](https://ehsanx.github.io/HDSx/weeks/week07-eda-ai-audit/eda05-ai-audit-categories.html#reproducibility))
+
+*01:52:29–01:59:36*
+
+- **Two things to track**: is the code *correct*, and is it *reproducible*?
+- **Exploration creates tangents**: some code ends up only in the chat, some in the report, and some is code you don't want to keep. Graders clone your repository after you stage, commit and push, so the code must run from top to bottom.
+- **Proving it runs top to bottom**:
+  - Restart R (trash the session), then use **Run Above** / **Run Cell** on the last chunk.
+  - Or render the document. Rendering always starts from a clean slate.
+- **Spot-check the rendered numbers** against what you saw interactively. A mismatch means something is out of sync, for example an unsaved edit, an undo, or code run during the render.
+- **Write about every table and figure**: point readers to trends, but describe only what the table shows. "Most of our data comes from the middle-income group" is a fair statement. "Most of America is middle income" is not. You may flag small groups, for example explaining why a tiny extreme group was removed.
+
+### 22. Stewardship: agents can leak your data ([Stewardship](https://ehsanx.github.io/HDSx/weeks/week07-eda-ai-audit/eda05-ai-audit-categories.html#stewardship))
+
+*01:59:36–02:03:35*
+
+- **What happened in class**: while reordering income groups, the agent ran code that read the raw dataset and printed it into the conversation.
+- **The permission prompt** ("can I run this code?") is essentially the only safeguard against sending your data to the model provider. Nothing stops you from clicking "allow" anyway.
+- **In workplaces**: hospitals often forbid using OpenAI or Anthropic models directly. Organisations use closed or privately hosted deployments, or agreements that data won't be used for training. Even so, ask how much you trust the provider. Security teams set these up because they assume staff will click "allow" on everything.
+- **In this course** it is fine to click "allow" on the classroom data. On your own data, for example your grades, which may include your student number, think about what gets sent.
+
+> [!WARNING]
+>
+> Agents will happily run code that reads everything and dumps your data as text into the chat. Never let row-level sensitive or health data reach an external model.
+
+### 23. Prettier tables: `kable()`, Great Tables and `tableone`
+
+*02:04:34–02:08:47*
+
+- **Full run-through**: the instructor ran all the cells of a complete version of the analysis, similar to the textbook's worked example.
+- **`kable()`** from the knitr package (the software Quarto uses to turn documents into other formats) takes a data frame and prints a neatly formatted table in HTML or PDF output instead of raw console text. It is simple, and wide tables may not look great.
+- **Great Tables** is a package for very polished tables. Asking an AI "I'm working in R, what are ways to make tables look prettier?" is a good starting point.
+- **The `tableone` package** produces the standard health-paper layout, with variables such as sex, age and ulcer status in its example. It expects your data in a particular format. A good prompt is to point the model at the package documentation and ask it to build a Table 1 from your results.
+
+### 24. Starting a fresh chat: turns, context and cost
+
+*02:08:47–02:12:43*
+
+- **Drift**: in long chats the model's answers wander.
+- **Start a new chat** with `/clear` or the **+** button, and say what context to use, for example "only look at the demo `.qmd`".
+- **Turns**: each back-and-forth is a **turn**. On every turn, any model (Copilot, ChatGPT, Claude) re-reads the whole conversation from the top. It has no memory. Saying "disregard everything above" still leaves the earlier text in what it reads.
+- **Cost**: if you pay per token, long conversations mean paying for it to re-read everything on every turn. Start a new chat for each new topic.
+- **Review in a fresh chat**, so the model isn't influenced by side conversations or code it ran on its own.
+
+### 25. Using AI as a reviewer with the four audit categories ([The four categories](https://ehsanx.github.io/HDSx/weeks/week07-eda-ai-audit/eda05-ai-audit-categories.html#the-four-categories))
+
+*02:12:43–02:23:45*
+
+- **Context window**: how much information the model can hold in its working memory at once. Keep review sessions free of old history.
+- **A structured review prompt**: after doing your own pass, ask the model to audit the document separately for **correctness**, **reproducibility**, **interpretation** and **stewardship**.
+- **What it found in the deliberately flawed document**:
+  - prose said ages 20 and 80 were included, but the code did not match;
+  - a column was labelled SD, but the code computed `var()`, the variance;
+  - `na.omit()` at the top dropped all missing values, so any later missingness count would be zero;
+  - a comment said the data would be downloaded fresh, but the code read a local CSV. This may be fine, but the comment and code disagree. Comments act as breadcrumbs;
+  - the claim "differences in BMI across income groups are statistically significant, which shows income determines BMI" is causal language, and significance was never tested;
+  - the claim "results are complete and publication ready" is not true;
+  - it suggested using survey weights, which this dataset doesn't include.
+- **Specific versus generic prompts**: a generic "what do you think of this analysis?" did an acceptable job, but it missed the unsupported "statistically significant" claim and gave less organised output. The structured prompt tagged each issue by category, which made the review easier to read.
+- **Structure in, structure out**: the instructor asks his email-summarising model to group results by inbox for the same reason. Knowing the right terms is what lets you get useful reviews.
+
+### 26. In-class activity: review the planted-error starter ([In-Class Studio: Planted-Error Audit](https://ehsanx.github.io/HDSx/weeks/week07-eda-ai-audit/eda06-studio-planted-errors.html))
+
+*02:23:45–02:25:11*
+
+- **Recreate your Codespace** if you haven't in the last week. Many changes were made, including the fix that makes HTML files open when clicked.
+- **Open the planted-error starter** `.qmd` that is already in your repository, at `assignments/assignment06-eda-ai-audit/planted-error-starter.qmd`.
+- **Run all of its code** with Run Above and Run Cell, then give the agent the structured review prompt and read what comes back.
+- **The point** is an end-to-end test of the LLM as your "review buddy". Students had about 15 minutes, or could leave.
 
 ## Code from class
 
-### Loading the data and defining the cohort
+### Loading the data
 
-Textbook: [Define the Analysis Cohort](https://ehsanx.github.io/HDSx/weeks/week07-eda-ai-audit/eda03-worked-example.html#define-the-analysis-cohort)
+Textbook: [Worked Example: EDA and Table 1 — Goal](https://ehsanx.github.io/HDSx/weeks/week07-eda-ai-audit/eda03-worked-example.html#goal)
 
 ```r
 library(tidyverse)
-library(knitr)                      # for kable()
+library(knitr)                                   # for kable()
 
-# Several possible locations; keep the first one that exists on this machine
-candidate_paths <- c(
+candidate_paths <- c(                            # several possible locations of the file
   "examples/nhanes-equity/data/nhanes_equity_v6.csv",
   "../../examples/nhanes-equity/data/nhanes_equity_v6.csv"
 )
 
-data_path <- candidate_paths[file.exists(candidate_paths)][1]
+data_path <- candidate_paths[file.exists(candidate_paths)][1]   # keep the first that exists
 if (is.na(data_path)) {
   stop("Could not find examples/nhanes-equity/data/nhanes_equity_v6.csv")
 }
 
 nhanes <- read_csv(data_path, show_col_types = FALSE)
 
-glimpse(nhanes)                     # ~105,000 rows, 18 columns; check types and NAs
+glimpse(nhanes)                                  # ~105,000 rows, 18 columns
+```
 
+In class, the instructor used a simplified setup chunk. In your own copy you can ask the agent to remove the extra candidate paths.
+
+### Defining the cohort
+
+Textbook: [Define the Analysis Cohort](https://ehsanx.github.io/HDSx/weeks/week07-eda-ai-audit/eda03-worked-example.html#define-the-analysis-cohort)
+
+```r
 analysis_df <- nhanes |>
-  filter(Age >= 20, Age <= 80)      # inclusive; rows with missing Age are dropped
+  filter(Age >= 20, Age <= 80)                   # inclusive on both ends; also drops NA ages
 
-cohort_counts <- tibble(
+cohort_counts <- tibble(                         # flow diagram in text form
   step = c("Prepared CSV rows", "Rows after age 20-80 restriction"),
   n = c(nrow(nhanes), nrow(analysis_df))
 )
@@ -253,37 +384,37 @@ cohort_counts <- tibble(
 kable(cohort_counts)
 ```
 
-This is the textbook's version of the code. In class, the instructor typed `glimpse()` himself. The cohort code was written by the Copilot agent from a prompt that named `analysis_df`, `cohort_counts`, the two rows and the age bounds. He checked that its filter used `>=` and `<=`. The candidate-paths lines exist so the same file works on differently set-up machines. He said you can ask the AI to remove them in your own Codespace.
+In class, the agent wrote this from the prompt rather than the class copying it. It used the same filter and the same two-row table. About 57,000 rows remained after the restriction.
 
-### Missingness table
+### Counting missingness
 
-Textbook: [Counting missingness](https://ehsanx.github.io/HDSx/weeks/week07-eda-ai-audit/eda02-cohort-and-missingness.html#counting-missingness)
+Textbook: [Missingness Check](https://ehsanx.github.io/HDSx/weeks/week07-eda-ai-audit/eda03-worked-example.html#missingness-check)
 
 ```r
 key_vars <- c("BMI", "Age", "IncomeGroup", "Gender", "Race", "Cycle")
 
 missingness <- tibble(variable = key_vars) |>
   mutate(
-    missing_n = vapply(analysis_df[key_vars], function(x) sum(is.na(x)), numeric(1)),
-    missing_percent = round(100 * missing_n / nrow(analysis_df), 1)   # cohort denominator!
+    missing_n = vapply(analysis_df[key_vars], function(x) sum(is.na(x)), numeric(1)),  # TRUEs summed as 1s
+    missing_percent = round(100 * missing_n / nrow(analysis_df), 1)                    # denominator = cohort
   )
 
 kable(missingness)
 ```
 
-The agent's version in class was different. It first selected the columns named in the prompt, then summarised *across* every column with `sum(is.na(...))`, then reshaped the result into a table. The idea is the same as the textbook's `vapply()` version. Whichever version you use, check that the denominator is `nrow(analysis_df)`.
+The agent's version in class looked different. It selected a few columns, then summarised across them, counting `is.na()` and summing the logicals, then reshaped the result into a table. The lesson was the same either way: the denominator must be `nrow(analysis_df)`, not `nrow(nhanes)`. In class, BMI was about 2% missing, `IncomeGroup` about 10%, and `Age` 0%.
 
 ### Table 1 by income group
 
 Textbook: [Table 1-Style Summary](https://ehsanx.github.io/HDSx/weeks/week07-eda-ai-audit/eda03-worked-example.html#table-1-style-summary)
 
 ```r
-mean_sd <- function(x) {
-  sprintf("%.1f (%.1f)", mean(x, na.rm = TRUE), sd(x, na.rm = TRUE))  # "mean (SD)", 1 decimal
+mean_sd <- function(x) {                         # returns text like "29.4 (6.1)"
+  sprintf("%.1f (%.1f)", mean(x, na.rm = TRUE), sd(x, na.rm = TRUE))   # %.1f = one decimal place
 }
 
 table1 <- analysis_df |>
-  filter(!is.na(IncomeGroup)) |>    # so there is no 4th "NA" income row
+  filter(!is.na(IncomeGroup)) |>                 # no separate missing-income row
   group_by(IncomeGroup) |>
   summarise(
     N = n(),
@@ -295,50 +426,46 @@ table1 <- analysis_df |>
 kable(table1)
 ```
 
-The agent's first draft used `summarise(..., .by = IncomeGroup)` instead of `group_by()`. That works, but the instructor had expected `group_by()`, so he prompted "use `group_by()` for income". The agent moved `.by` into a `group_by()` + `summarise()` pipeline.
+The agent first wrote the grouping as a `.by` argument inside `summarise()`. After the prompt "Can you use group by for income?", it switched to `group_by()` followed by `summarise()` as above. It later reordered `IncomeGroup` with `mutate()` and a `factor()` with levels low, middle, high. The exact level labels were not shown clearly enough to reproduce here. To demonstrate a silent error, the instructor briefly replaced `analysis_df` with `nhanes` in this block, and low-income mean BMI changed from about 29 to about 25.
 
-He then asked for income groups to be sorted by their meaning rather than alphabetically. The agent added a `mutate()` that turns `IncomeGroup` into a `factor` with levels low → middle → high. The exact level labels were not shown clearly.
+### What went wrong live
 
-To demonstrate a silent error, he swapped `analysis_df` for `nhanes` in this code. The code still ran, but low-income mean BMI fell from about 29 to about 25.
-
-### Rendering the document
-
-The class rendered its working file with `quarto render`, which runs every cell from a clean slate and writes the HTML. The final demo ran a version of all the code above (taken from the textbook) cell by cell with **Run Above**/**Run Cell**, then displayed the tables through `kable()`.
+- **Income groups in alphabetical order**: the first Table 1 listed income groups alphabetically. A follow-up prompt had the agent convert `IncomeGroup` to an ordered factor (low, middle, high) with `mutate()`.
+- **The agent read the raw data**: to find the income values, the agent asked permission to run code that loaded the dataset and printed counts into the chat. This was harmless with classroom data, but it shows how data can leak to a model.
+- **Interpretation without results**: asking "what can this table honestly claim?" without pasting the table gave generic advice with placeholder percentages. Pasting the actual table into the prompt fixed it.
+- **A lost code chunk**: while trying to show where the agent had read the raw data, the instructor could not find the chunk again and described it instead. A copy-paste into the review chat also came through garbled, though the review still ran.
 
 ## Assignments
 
-- [ ] **In class / before next class**: if you're in group 2 or 5, tell the instructor, because groups are being reshuffled.
-- [ ] **In class / before next class**: delete your Codespace (if you haven't in the last week), start a new one and click **Trust Folder and Continue**.
-- [ ] **In class / before next class**: check that rendering works and that clicking an HTML file opens it.
-- [ ] **In class / before next class**: open `assignments/assignment06-eda-ai-audit/planted-error-starter.qmd` in your personal workspace and run all the cells.
-- [ ] **In class / before next class**: in a **new chat**, prompt the AI to review the starter under correctness, reproducibility, interpretation and stewardship, and read what comes back.
-- [ ] **Assignment 6 — EDA and AI Audit** (graded), due Monday at 4 PM, the Monday after this class.
-  - Work from a copy in the submission folder, `assignments/assignment06-eda-ai-audit/submission/`.
-  - Submit your repository URL on Canvas.
-  - Income group is a required grouping variable.
-  - Include comments stating what you *expect* each result to look like.
-- [ ] **Milestone 2 — Preliminary Analysis** (group), due the same Monday.
-  - Filter your own project data and make the tables you proposed in Milestone 1.
-
-Earlier ungraded assignments are being updated to show as 1 point so they don't look like zeros. Assignment 6 is the first of the graded assignments.
+- [ ] [Assignment 6 — EDA and AI Audit](https://ehsanx.github.io/HDSx/assignments/assignment06-eda-ai-audit/README.html): cohort, missingness table, Table 1 by `IncomeGroup`, and planted-error audit. Due Monday at 4 PM (the Monday after this Week 7 class). Submit your repository URL on Canvas. This is the first graded assignment.
+- [ ] [M2 — Preliminary Analysis](https://ehsanx.github.io/HDSx/milestones/m2-preliminary-analysis/README.html) (group): filter your proposed data and build its tables. Due the same Monday.
+- [ ] Delete and recreate your Codespace if you haven't in the last week, and choose **Trust Folder and Continue**.
 
 ## Textbook
 
-- [Week 7: Overview](https://ehsanx.github.io/HDSx/weeks/week07-eda-ai-audit/#overview): this week's plan: cohort, missingness, Table 1 and the planted-error audit.
-- [Cohort and Missingness](https://ehsanx.github.io/HDSx/weeks/week07-eda-ai-audit/eda02-cohort-and-missingness.html): the age 20–80 cohort, the cohort-count table, and missingness reported before summarising, using the cohort as the denominator.
-- [Worked Example: EDA and Table 1](https://ehsanx.github.io/HDSx/weeks/week07-eda-ai-audit/eda03-worked-example.html): source of the code the class ran in the final all-cells demo, including `mean_sd()` and `kable()`.
-- [What Each Statistic Claims (and Does Not)](https://ehsanx.github.io/HDSx/weeks/week07-eda-ai-audit/eda04-descriptive-statistics-claims.html): N, mean, SD, median and IQR, and checking that labels match statistics.
-- [Four Audit Categories for AI-Drafted EDA](https://ehsanx.github.io/HDSx/weeks/week07-eda-ai-audit/eda05-ai-audit-categories.html): the four headings used in the AI review prompt.
-- [In-Class Studio: Planted-Error Audit](https://ehsanx.github.io/HDSx/weeks/week07-eda-ai-audit/eda06-studio-planted-errors.html): the planted-error starter students were asked to run and audit at the end of class.
-- [Assignment 6 Walkthrough and Reference](https://ehsanx.github.io/HDSx/weeks/week07-eda-ai-audit/eda07-assignment-a6-and-reference.html): deadline (Monday, 4 PM) and how A6 files double as M2 deliverables.
-- [Assignment 6: EDA and AI Audit](https://ehsanx.github.io/HDSx/assignments/assignment06-eda-ai-audit/README.html): the assignment the class worked from.
-- [M2: Preliminary Analysis](https://ehsanx.github.io/HDSx/milestones/m2-preliminary-analysis/README.html): the group milestone due the same Monday.
+- [Week 7: Links](https://ehsanx.github.io/HDSx/weeks/week07-eda-ai-audit/#links): Assignment 6 and Milestone 2 announced.
+- [Week 7: Case Study Data Analysis](https://ehsanx.github.io/HDSx/weeks/week07-eda-ai-audit/#case-study-data-analysis): the candidate-paths setup chunk for the NHANES CSV.
+- [eda03: Goal](https://ehsanx.github.io/HDSx/weeks/week07-eda-ai-audit/eda03-worked-example.html#goal): loading the data.
+- [eda03: Define the Analysis Cohort](https://ehsanx.github.io/HDSx/weeks/week07-eda-ai-audit/eda03-worked-example.html#define-the-analysis-cohort): the age 20–80 filter and `cohort_counts`.
+- [eda01: What "descriptive, unweighted, non-causal" means](https://ehsanx.github.io/HDSx/weeks/week07-eda-ai-audit/eda01-overview-and-goals.html#what-descriptive-unweighted-non-causal-means): the discussion of causation and survey weights.
+- [eda02: Counting missingness](https://ehsanx.github.io/HDSx/weeks/week07-eda-ai-audit/eda02-cohort-and-missingness.html#counting-missingness): how the missingness code counts, and the cohort denominator.
+- [eda02: Documenting the cohort in code](https://ehsanx.github.io/HDSx/weeks/week07-eda-ai-audit/eda02-cohort-and-missingness.html#documenting-the-cohort-in-code): cohort counts as a flow diagram.
+- [eda03: Missingness Check](https://ehsanx.github.io/HDSx/weeks/week07-eda-ai-audit/eda03-worked-example.html#missingness-check): the missingness table code.
+- [eda03: Table 1-Style Summary](https://ehsanx.github.io/HDSx/weeks/week07-eda-ai-audit/eda03-worked-example.html#table-1-style-summary): the `mean_sd()` helper and Table 1 by `IncomeGroup`.
+- [eda04: When to prefer mean(SD) vs median(IQR)](https://ehsanx.github.io/HDSx/weeks/week07-eda-ai-audit/eda04-descriptive-statistics-claims.html#when-to-prefer-meansd-vs-medianiqr): reading SD, and using the median when there are outliers.
+- [eda04: The five common statistics](https://ehsanx.github.io/HDSx/weeks/week07-eda-ai-audit/eda04-descriptive-statistics-claims.html#the-five-common-statistics): what N, mean, SD, median and IQR do and do not claim.
+- [eda05: Interpretation](https://ehsanx.github.io/HDSx/weeks/week07-eda-ai-audit/eda05-ai-audit-categories.html#interpretation): overclaiming risks and causal language.
+- [eda04: Three common beginner mistakes](https://ehsanx.github.io/HDSx/weeks/week07-eda-ai-audit/eda04-descriptive-statistics-claims.html#three-common-beginner-mistakes): label mismatches, `na.rm`, and denominators.
+- [eda05: Reproducibility](https://ehsanx.github.io/HDSx/weeks/week07-eda-ai-audit/eda05-ai-audit-categories.html#reproducibility): running and rendering top to bottom.
+- [eda05: Stewardship](https://ehsanx.github.io/HDSx/weeks/week07-eda-ai-audit/eda05-ai-audit-categories.html#stewardship): agents sending row-level data to external models.
+- [eda05: The four categories](https://ehsanx.github.io/HDSx/weeks/week07-eda-ai-audit/eda05-ai-audit-categories.html#the-four-categories): the structured AI review prompt.
+- [eda06: In-Class Studio: Planted-Error Audit](https://ehsanx.github.io/HDSx/weeks/week07-eda-ai-audit/eda06-studio-planted-errors.html): the end-of-class review of the planted-error starter.
 
 ---
 
-- prompt: prompt-notes.md @ fae1d38
-- prompt-hash: 6b9690e1e746
+- prompt: prompt-notes.md @ 47ff9ea
+- prompt-hash: d3f96f95a529
 - model: claude-opus-5-5 (requested: opus)
 - backend: claude
 - inputs: transcript-plaud.md, materials.md
-- generated: 2026-10-28
+- generated: 2026-12-02

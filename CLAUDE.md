@@ -34,6 +34,11 @@ README the week links to. Then:
   regenerated. That includes `make notes-force`, which rebuilds every session. After
   regenerating a session listed below, re-apply its additions, then run
   `class_notes.py tidy --check`.
+- The additions go into every model's `notes-class-*.md` for that session, Opus's and
+  each qwen model's. Copy them from the file's previous version (`git show`), or from the
+  Opus notes for a qwen model; never rewrite them from memory. Do it before that model's
+  review questions for the session are written: they use the model's own notes as their
+  outline.
 - macOS screenshot names have a narrow no-break space (U+202F) before AM/PM, which breaks
   Markdown image links. Rename them to `screenshot-<what-it-shows>.png` first.
 - Hand-added instructions are for students who have never coded. Write numbered,
@@ -80,14 +85,17 @@ details come from the workspace's `.devcontainer/devcontainer.json`
 VS Code connects. The first line of `history.txt` is Daniel's note saying when to run
 that command. It was not typed in class.
 
-After regenerating, make sure `lectures/2026-09-29/notes-class-*.md` has:
+After regenerating, make sure every model's `lectures/2026-09-29/notes-class-*.md` has
+the items below. Knowledge Point numbers differ between models and prompt versions: find
+each theme by its time range.
 
-1. **Knowledge Point 1: numbered steps for getting the fix**, in class order. Open the
+1. **Knowledge Point 1 (from 00:00:07): numbered steps for getting the fix**, in class order. Open the
    codespace → commit and push (⚠️ unpushed work is lost) → delete the codespace (it keeps
    the setup it was built with) → **Sync fork → Update branch** (⚠️ not **Discard
    commits**), followed by `screenshot-sync-fork.png` → **Code → Create codespace on
    main**.
-2. **Knowledge Point 2: numbered steps for viewing reports**. Quarto: Preview → Ports tab
+2. **The port 8000 Knowledge Point (from 00:15:56; Knowledge Point 4 in the Opus notes
+   of 2026-12-02): numbered steps for viewing reports**. Quarto: Preview → Ports tab
    → port 8000 row ("Rendered reports") → right-click → **Port Visibility → Public**,
    followed by `screenshot-port-8000-public.png` and a ⚠️ that Public lets anyone with
    the address see the workspace files, so it's never OK with private data → **Preview
@@ -98,4 +106,5 @@ After regenerating, make sure `lectures/2026-09-29/notes-class-*.md` has:
    `screenshot-http-server-terminal.png` → back to the Ports steps. `Address already in
    use` means the server is already running.
 4. The `python3` command stays under Code from class (it comes from `history.txt`),
-   pointing back to Knowledge Point 2 and without the screenshot.
+   pointing back to the port 8000 Knowledge Point by its number, and without the
+   screenshot.

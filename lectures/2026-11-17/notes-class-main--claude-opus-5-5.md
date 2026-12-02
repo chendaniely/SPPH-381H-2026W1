@@ -1,4 +1,4 @@
-# Quarto Reveal.js Slides: Communicating a Finding and Publishing It with GitHub Pages
+# Quarto Reveal.js Slides: Communicating a Health Data Finding and Publishing It Online
 
 Date: 2026-11-17
 
@@ -6,330 +6,407 @@ Instructor: Daniel Chen
 
 ## Summary
 
-This session moved from writing Quarto *documents* to building Quarto *presentations*. It set up Assignment 8, the Week 9 scientific communication assignment, which feeds directly into the final project's recorded presentation. The instructor first explained why the course uses GitHub Codespaces and Copilot. Paying for AI subscriptions would cost each student roughly US$20 a month, and Codespaces with Copilot is currently the only free way to give everyone a real coding agent. He then described Quarto as a scientific and technical publishing system. From the same source it can produce HTML and PDF documents, Word files, dashboards, websites, books and slide decks. The course textbook and his own personal website are both built with Quarto.
+This Week 9 session moved from analysis to communication. Daniel Chen first explained why the course runs on GitHub Codespaces with Copilot. He then showed Quarto as a "scientific and technical publishing system": one tool that can turn the same source file into documents, websites, books, dashboards and slide presentations. A recurring theme was knowing the correct name of the tool you are using, such as Quarto or Reveal.js, so that you can give an AI assistant the right documentation instead of letting it build a convoluted workaround.
 
-The first half covered how to communicate a single finding:
+The middle of the session covered how to write about a result. Pick one audience and one question. Present one figure or table with a caption that stands on its own. State the limitation up front, for example that BMI is a poor marker for athletes, and say where the data came from. Put the most important finding first. In this class the audience is the general public. Students then copied the starter slide file for Assignment 8 into their submission folder. The class walked through its YAML header (`format: revealjs`, slide numbers, embedded resources, and a bibliography) and rendered it to a Reveal.js slide deck.
 
-- Pick one audience and one question.
-- Show one visual, which can be a table, figure or dashboard output.
-- Write a caption, and alt text if the work goes online.
-- State the limitation honestly. BMI does not work for all bodies.
-- Name the data source.
-- Make every figure self-contained, so a screenshot shared out of context still carries its source and caveats.
+The rest of the session was hands-on Reveal.js features: inserting an image using a relative path or a GitHub URL, adding captions, shrinking text with `{.smaller}`, making a new slide with `##`, Markdown bullets and numbered lists, an automatic references slide, PDF export mode, and speaker notes with speaker view. The live demo hit a broken image that turned out to be a stale browser tab. The session ended with publishing a self-contained slide deck as a website on GitHub Pages, followed by work time on the slide assignment.
 
-Writing for the general public, with the most important finding first, is how the class shows it understands its own results. A recurring theme was that to guide an AI well you must know the right words: "Quarto", "Reveal.js", the documentation URL. Without them an AI can build a huge workaround for something a ten-character tag would fix.
+As a result, students now have a renderable slide deck in their Assignment 8 submission folder. They also have a route to put any HTML report or deck online as part of a personal portfolio.
 
-The second half was hands-on with the starter slides, copied into the Assignment 8 `submission/` folder:
+## Key takeaways
 
-- Switching a document to slides with `format: revealjs`.
-- Why `slide-number` and `embed-resources` matter.
-- How the bibliography and relative paths work.
-- Inserting images and captions.
-- Making a new slide with `##`.
-- Shrinking text with `{.smaller}`.
-- Bullets and numbered lists.
-- Speaker notes and speaker view.
-- Rendering the same file to HTML or Typst PDF.
-
-The session ended with the bare minimum for putting a self-contained HTML deck on the internet: rename it `index.html`, upload it to a new public GitHub repository, and turn on GitHub Pages. This is the start of a public portfolio. The last 30 minutes were set aside for groups to work on their Assignment 8 slides.
+- To turn a Quarto document into a slide deck, change its YAML header to `format: revealjs`; each `##` heading then becomes a new slide.
+- Always set `slide-number: true` so audiences can refer to a specific slide and you can jump to it by typing its number and pressing Enter.
+- Set `embed-resources: true` so the whole deck, including images, fonts and the Reveal.js code, is saved in one HTML file you can email or publish.
+- Relative paths are read from the folder of the file being rendered, so a "bibliography file not found" or broken-image error usually means the wrong number of `../` steps.
+- Every figure or table needs a self-contained caption, a visible limitation, and a source note, so it still makes sense if someone screenshots it out of context.
+- When you ask an AI for help, name the exact tool and paste its documentation URL; knowing the right words is most of good prompting.
+- A self-contained HTML file renamed `index.html` and uploaded to a public GitHub repository with Pages turned on becomes a website at `username.github.io/repository-name`.
 
 ## Knowledge Points
 
-### 1. Course tooling: Codespaces, Copilot and agents
+### 1. Why the course uses Codespaces and Copilot
 
-- **GitHub Codespaces**: a computer in the cloud that runs VS Code in your browser.
-  - The course uses it because, with Copilot, it is currently the only way to give every student free credits for "frontier" models such as Claude and GPT.
-  - The alternative is asking each student to pay about US$20 (roughly CA$27–30) per month for a term, around $90 in total.
-  - The instructor warned that this landscape changes monthly, and Codespaces' free offering may not exist a year from now.
-- **Agentic coding harness / coding agent**: an AI tool that can read your files and *modify your work directly*, not just suggest code.
-  - You can ask follow-up questions while you code, and it already has the context of your code.
-  - **Caution:** be careful what code and files are in your workspace, because the agent can read them.
-- **Local models**: you can run a model on your own computer, but results depend heavily on your hardware. Small local models perform noticeably worse.
+*00:00:32–00:04:47*
 
-### 2. Quarto as a publishing system
+- **Where this week leads**: the session is about presenting your work. It feeds directly into the final project, which is a recorded presentation.
+- **GitHub Codespaces**: a cloud computer you open from a GitHub repository, so everyone has the same setup in a browser. The course uses it because of what AI tokens cost.
+  - It is the only practical way for students to get free credits for "frontier" models (Claude, GPT) through GitHub Copilot.
+  - The alternative was asking every student to pay for a subscription: about US$20 a month, or close to CA$30 a month, for three months. The instructor did not want to require that.
+  - The list of available models changes weekly, and he would not be surprised if this free access ends within a year.
+- **Agentic coding harness**: a coding assistant that does more than suggest code. It can edit your files directly, and you can ask follow-up questions that already have the context of the code you are working on.
+- **Local models**: there are instructions for running a model on your own computer, but it depends heavily on your hardware; some students only have an iPad. The instructor may later demo a "local-ish" model to show how much worse weak models perform.
 
-- **Quarto**: a "scientific and technical publishing system". You write prose, R or Python code, and code output in one file (a `.qmd`, Quarto markdown document), and Quarto renders it into a finished product.
-  - The course textbook is a Quarto book, and each chapter is a Quarto document.
-  - The instructor's personal website is also built with Quarto.
-- **Literate programming**: interweaving prose, code and code output in one document. This is why the course uses Quarto: to talk about results, you need the code and its output together.
-- **Output formats Quarto can produce**:
-  - Documents: HTML and PDF, which is what homework has used so far. Microsoft Word is also possible, since some publishers only accept Word, and template files can enforce required fonts and header colours.
-  - Dashboards, with real buttons and widgets.
-  - Websites and books.
-  - Presentations: Reveal.js HTML slides, or PowerPoint. Don't expect PowerPoint's fancy animations from Quarto output.
-- **Why not PowerPoint for technical talks**: when slides show R code and its output, every change means copying and pasting into PowerPoint again. Quarto regenerates everything from the code.
-- **Portfolio**: websites, presentations and documents built this way can live at a public URL. You can put them on a résumé, share them with anyone, or turn them into a QR code. The same tools work for non-data projects, even a cooking blog.
+> [!WARNING]
+>
+> An agent can read the files in your workspace. Be careful about what code and data is in there and what the agent could potentially read.
 
-### 3. Prompting well means knowing the right words
+### 2. Quarto as a scientific and technical publishing system
 
-- **Know your tool stack's names**: "Make me a presentation" may lead an AI to build with a whole tool stack you don't understand. Saying "I am making a Quarto Reveal.js presentation, here is the link to the documentation" gets far better results.
-- **Give the AI the documentation URL**, or the tool's GitHub repository if the website is blocked. Don't assume it knows what you're talking about. This *is* what good prompting looks like.
-- **Cautionary example**: a student wanted slightly smaller text on one slide. They didn't know about the `.smaller` class, so the AI rewrote how Quarto exports the whole slide deck. The real fix was fewer than ten characters.
-- **You remain responsible for your work**, AI or not. When AI fixes something, treat it as a learning opportunity, and be able to recognise what it changed and why.
-- **Read error messages**: they often contain the context needed to fix the problem. Copying the entire message to the AI is a good start.
+*00:04:47–00:09:51*
 
-### 4. Communicating one finding
+- **Quarto**: a system that combines prose, code (R or Python) and the code's output in one source file (`.qmd`). It then renders that file into different formats. The course textbook and the instructor's personal website are both built with Quarto; each textbook chapter is a Quarto document placed inside a book-website layout.
+- **Why it matters for data work**: you need to write in English, run code, and talk about the output together. Your homework `.qmd` files are already doing this.
+- **Formats Quarto can produce**:
+  - **Documents**: HTML and PDF, which is what your homework has used. It can also produce Microsoft Word, which some publishers require, and template files can enforce fonts and header colours.
+  - **Dashboards**: a formal version of last class's "fake dashboard", with real buttons and widgets.
+  - **Websites and books**: like the textbook and the instructor's site.
+  - **Presentations**: today's topic. Quarto can even produce PowerPoint, but don't expect fancy animations.
+- **Data science talks**: these are technical and somewhat plain, but Quarto lets you make them look a bit nicer while still showing real code and output.
 
-Textbook: [Why Communication Is KT](https://ehsanx.github.io/HDSx/weeks/week09-science-communication/comm01-overview-and-goals.html), [Claim, Evidence, Limitation](https://ehsanx.github.io/HDSx/weeks/week09-science-communication/comm02-claim-evidence-limitation.html)
+### 3. Portfolios and why presentations should live online
 
-- **One thing, done well**: identify one audience and one question, and answer it with one visual component: a table, figure or dashboard output.
-  - This extends the dashboard idea from earlier weeks: make it useful to *one* person for *one* specific question.
-- **Caption / blurb**: in research writing every table or figure needs text saying what it shows and pointing out anything interesting. Annotations on a figure can make it even clearer.
-- **Alt text (alternative text)**: the description a screen reader reads aloud to someone who cannot see the image.
-  - For web communication you may write two descriptions: a caption for sighted readers, and a detailed alt text.
-  - Quarto supports alt text.
-  - The instructor's example was a screenshot of text. He asked Claude to transcribe the image text into the alt text so a screen reader could read it.
-- **Limitations, stated up front**: don't hide a big caveat behind fancy wording, even if what you say is technically true.
-  - **Example:** BMI doesn't work for all bodies. Athletes weigh more, so their BMI says little about their fitness.
-  - Limitations also decide how far you can generalise to a larger population.
-- **Source note**: always say where the data came from.
-- **The screenshot test**: if someone screenshots your figure and posts it on social media, perhaps with themselves green-screened over it, does the image alone carry the context? That means what it shows, where the data came from, and its limitation. Self-contained figures are harder to misconstrue.
-- **Figures and tables get read; prose often doesn't**: in journal clubs people often go straight to Figure 1 and Table 1, and only search the text for more detail. Put your effort into self-contained figures and captions.
-- **Audience for this course: the general public**.
-  - You are effectively the general public for your own dataset, since most students hadn't used NHANES before.
-  - Explaining simply shows understanding. Jargon from someone new to a topic hides whether they understand it, and misused jargon shows they don't.
-- **Most important finding first**: write as if every reader is a policymaker or busy executive. Put the key findings, *including limitations*, at the top, with detail afterwards. Recipe websites are the counter-example: they bury the recipe because they need text to claim copyright.
+*00:09:51–00:13:51*
 
-### 5. From document to Reveal.js slide deck
+- **Portfolio building blocks**: websites, presentations and documents made with Quarto and hosted on GitHub can be combined into a personal portfolio. This is useful even outside data science, for example a cooking blog.
+- **The instructor's own site**: much of its styling, such as a small animation, came from asking an AI to "make it look a little less boring". It has a projects section and a talks/resources section.
+- **Why put talks online**: a résumé can link straight to a talk you gave. Instead of a PowerPoint file you have to email around, it is "just a thing that exists at this URL", and anyone can open it on a phone.
+- **A growing expectation**: knowing how to put a presentation online is becoming standard in data science communication. This week covers the presentation; publishing was shown at the end of the session (theme 22).
+- **Example talk**: a "cherry blossom" talk showing R code and its output on slides. Keeping that up to date in PowerPoint would mean endless copy-pasting.
 
-Textbook: [Revealjs Starter](https://ehsanx.github.io/HDSx/weeks/week09-science-communication/comm03-revealjs-starter.html)
+### 4. Know the right words: giving AI the documentation
 
-- **Reveal.js**: a JavaScript library for HTML slide presentations. It is not part of Quarto itself; Quarto builds on top of it, so you write slides in the same Markdown you already use.
-- **YAML header**: the settings block at the top of a `.qmd` file, holding things like title, author and format.
-- **`format:` line**: decides the output. Changing it to `revealjs` turns a document into slides, about a two-word change.
-- **`slide-number: true`**: always put slide numbers on your slides.
-  - Audiences can ask "can you go to slide 23?"
-  - In full-screen mode you can type a number and press Enter to jump to that slide, in Reveal.js and also in PowerPoint and Google Slides.
-  - For high-stakes talks, the instructor prints numbered thumbnails of all slides so he can jump straight to the right one when answering questions.
-- **`embed-resources: true`**: stores everything in *one* output HTML file. That includes the Reveal.js JavaScript, fonts, colour palette and generated images.
-  - You can email that single file and it opens correctly in a browser.
-  - Without it, you get a separate folder of supporting files. The HTML file alone then shows a plain, unstyled webpage, a bit like a PowerPoint that has to be unzipped with a separate images folder.
-  - A single file also makes publishing to GitHub Pages easy.
-- **Reveal.js output is still an `.html` file**, but it differs from the regular HTML document format. It is the same content shown a different way.
-- **Rendering**: Command Palette (Cmd+Shift+P), then **Quarto: Render Document**. The button now offers "Render to Reveal.js" because it reads the `format:` in the YAML header.
-  - Behind the scenes VS Code runs `quarto render <path-to-file> --to revealjs` in the terminal, and you can type it yourself.
+*00:13:51–00:19:49*
+
+- **Why jargon matters with AI**: if you know you are making "Quarto Reveal.js HTML slides", you can tell ChatGPT, Claude or Copilot exactly that and give it the documentation URL. "Make me a presentation" may produce a whole tool stack you can't navigate.
+- **You are responsible for the work**: the AI layer doesn't change who answers for the result. Knowing the terms and where the documentation lives is "almost the entire problem" these days.
+- **The `.smaller` anecdote**: a student needed slightly smaller slide text. The fix is adding `{.smaller}` to the slide title, under ten characters. Because the student didn't know that, the AI rewrote how Quarto builds the whole slide deck, a "Rube Goldberg" solution.
+- **This is what prompting is**: give the model context. Paste the documentation URL. If the website is blocked, point it at the tool's GitHub repository. Don't assume it knows what you mean.
+- **Reveal.js**: a JavaScript library for HTML slide presentations. It is not a Quarto creation; Quarto builds on top of it, so you write slides in the same Markdown you've used for documents. Switching a document to a slide deck is about a two-word change.
+- **Plan for the day**: review communicating results, then set up the slide format in your group project, because there is a peer review this week.
+
+> [!WARNING]
+>
+> AI can reach the end result in a needlessly complicated way if you can't guide it. Find the documentation for the tool you're using and give the AI its URL with your question, rather than saying "fix it".
+
+### 5. One audience, one question: captions and alt text ([The Week 9 Task](https://ehsanx.github.io/HDSx/weeks/week09-science-communication/comm01-overview-and-goals.html#the-week-9-task))
+
+*00:19:49–00:24:02*
+
+- **Recap of the dashboard idea**: a dashboard should help one person answer one specific question. "If it's not useful to anything you care about, why would it be useful to anyone else?"
+- **This week's task**: write for one audience to answer one question, using one visual component: a table, figure or dashboard output.
+- **Captions**: because this is a research-oriented public health programme, every table or figure needs a caption or blurb saying what is happening and pointing out anything interesting. Annotations on a figure can make it even clearer.
+- **Alt text (alternative text)**: the text a screen reader reads aloud to someone who can't see the image. Online you may write two descriptions: a caption for sighted readers and a detailed alt-text description. Quarto supports alt text.
+- **Example shown**: on a blog post defining "vibecoding", the instructor's screenshot had a normal caption plus a long alt-text attribute. He had asked Claude to transcribe the screenshot's text so a screen reader could read it.
+- **For now**: focus on describing the figure. Alt text depends on where your audience is.
+
+### 6. Limitations, source notes, and self-contained figures ([Claim, Evidence, Limitation](https://ehsanx.github.io/HDSx/weeks/week09-science-communication/comm02-claim-evidence-limitation.html))
+
+*00:24:02–00:28:51*
+
+- **Limitation**: what your evidence cannot show. Everything you work with has one.
+- **BMI example (NHANES)**: BMI doesn't work for all bodies. Athletic people weigh more, so their BMI says little about their fitness. If you compare subgroups, BMI may not be the right marker.
+- **Limitations and generalising**: the limitation determines how far you can generalise your findings to a larger population.
+- **Source note**: if you use data, say where it came from. On a blog post this can be as simple as "this is from Karpathy's X post".
+- **The screenshot test**: imagine someone screenshots your figure and posts it on social media, or talks over it in front of a green screen. Is there enough context in the image alone: what it shows, the limitation, and the data source? Self-contained figures are less likely to be misconstrued.
+- **Journal clubs**: people often skip the prose and go straight to Figure 1 and Table 1. Readers in the field rely on figures, tables and their captions, and only go to the text for more detail. Much of your prose may never be read, but your captions will be.
+
+> [!WARNING]
+>
+> Don't hide caveats behind fancy wording. Presenting something that is technically true while leaving out a giant caveat is misleading. Be upfront about limitations.
+
+### 7. Writing for the general public: most important finding first ([Match the Message to the Audience](https://ehsanx.github.io/HDSx/weeks/week09-science-communication/comm01-overview-and-goals.html#match-the-message-to-the-audience))
+
+*00:28:51–00:31:49*
+
+- **The class audience**: in this course you write for the general public.
+- **Reason 1**: most of the class hasn't worked with NHANES or your group's dataset, so classmates really are the general public for your project.
+- **Reason 2**: simple writing shows understanding. Newcomers who jump into jargon may not understand the words they use, and misusing a term reveals it.
+- **Write for a policymaker or executive**: put the most important findings first, including potential limitations, and give the details afterwards.
+- **The recipe-blog analogy**: online recipes bury the recipe under text, partly for copyright reasons. Without that incentive, the recipe itself belongs at the top.
+
+### 8. The starter slides and the YAML header ([Copy the Starter into Your A8 Folder](https://ehsanx.github.io/HDSx/weeks/week09-science-communication/comm03-revealjs-starter.html#copy-the-starter-into-your-a8-folder))
+
+*00:31:49–00:40:09*
+
+- **Setup**: the class is on Assignment 8. Copy the starter slides file from the Assignment 8 communication folder into its `submission/` folder.
+  - The textbook also says to rename the copy `slides.qmd` and not to edit the original template. In class the copy kept the name `starter-slides.qmd`.
+- **YAML header**: the block at the top of a `.qmd` file holding settings such as `title` and `author`. Its `format:` line decides what gets produced when you render. Until now that has been HTML, Typst or PDF.
+- **Switching to slides**: change the format to `revealjs`. That one line is the whole switch.
+- **`slide-number: true`**: puts the slide number on every slide. The instructor's advice is to always do this.
+  - Audience members can ask "can you go to slide 43?" instead of describing "the slide with the pink circle".
+  - In full-screen mode, in Reveal.js, PowerPoint or Google Slides, typing `43` then Enter jumps straight to slide 43. This avoids flashing through slides.
+  - For very important talks, he prints a page of numbered slide thumbnails so he can jump to the right slide when answering questions.
+- **`embed-resources: true`**: stores everything the deck needs inside the one output HTML file. That includes the Reveal.js code, fonts, colour palette, and images your code generates.
+  - Without it you get an HTML file plus a folder of extra files, like a PowerPoint you'd have to unzip. With it you can email a single HTML file that opens complete in any browser.
+  - It also makes publishing to GitHub easiest (theme 22).
+
+### 9. Bibliographies and citation formats ([Add a Source Note](https://ehsanx.github.io/HDSx/weeks/week09-science-communication/comm03-revealjs-starter.html#add-a-source-note))
+
+*00:40:09–00:44:22*
+
+- **Bibliography/reference file**: a plain-text file holding each reference's authors, title and year. Citation managers such as Zotero can export to it; BibLaTeX is one such format. Quarto supports these files.
+- **Changing citation style on the fly**: because the metadata is stored separately, you tell Quarto which style to use, such as APA, Chicago or MLA. It formats every citation for you, including the in-text form, whether that is a short code or the author's last name.
+- **Thesis reviewers**: in the instructor's experience, committees nitpick citations in Word documents they assume were typed by hand. They pick at them less when citations are clearly generated, as in a LaTeX PDF.
+- **What it can't fix**: missing data. If an entry has no year, fix the entry. The system handles formatting such as periods, spacing and initials.
+- **Setup is one line in the YAML header** pointing at the bibliography file.
+- Followed by a five-minute break (00:44:11).
+
+### 10. Relative paths and the bibliography file
+
+*00:50:33–00:53:18*
+
+- **Starter header recap**: `format: revealjs` and a link to the bibliography file.
+- **Relative path**: a file location written relative to a starting folder. `..` means "one folder up".
+  - From the `submission/` folder, one up is the Assignment 8 communication folder, two up is `assignments/`, and three up is the main project folder, where the bibliography file lives. That is three `../` steps.
+- **The common error**: "bibliography file not found" almost always means the wrong combination of dots, so Quarto is looking in the wrong place.
+- **Using Copilot on errors**: Copilot may diagnose it as a relative-path problem and propose a working fix. Treat a working fix as a learning opportunity and understand what changed and why.
+- **Read the error message**: copying the whole error to the AI is common, but the message itself often already says how to fix the problem.
+
+> [!WARNING]
+>
+> You still need to know enough about what's happening to navigate your way out when things go wrong. Don't just accept a fix you can't explain.
+
+### 11. Rendering a Reveal.js deck ([Copy the Starter into Your A8 Folder](https://ehsanx.github.io/HDSx/weeks/week09-science-communication/comm03-revealjs-starter.html#copy-the-starter-into-your-a8-folder))
+
+*00:53:18–00:57:37*
+
+- **Render from VS Code**: press Command+Shift+P to open the command palette, then choose **Quarto: Render Document**. The render button now says "Render Reveal.js" because it reads the YAML header. Homework files previously offered HTML, Typst/PDF and "Render All".
+- **What actually runs**: VS Code types the `quarto render` command in the terminal for you. It shows the full path to the `.qmd` file followed by `--to revealjs`. You could type this yourself.
   - Compare `--to html`, `--to pdf` and `--to typst`.
-- **Slide-deck viewer features**, from the hamburger menu at the bottom left:
-  - Slide overview of all slides.
-  - Tools, including speaker view and PDF export mode.
-  - Slide numbers appear at the bottom right.
+- **A common confusion**: the output is still an `.html` file, but it is very different from an ordinary HTML report. It is the same kind of file presented in a different way.
+- **Reveal.js features in the rendered deck**: slide numbers at the bottom right, and a menu (bottom left) with a slide list, tools, speaker view, and a slide overview mode.
 
-### 6. Bibliographies and citations
+### 12. In-class task: fill in the starter deck ([The Three-Slide Story](https://ehsanx.github.io/HDSx/weeks/week09-science-communication/comm03-revealjs-starter.html#the-three-slide-story))
 
-- **Reference / bibliography file**: a plain-text file of citation metadata (authors, title, year…), for example as exported from Zotero, a citation manager.
-- **The YAML header links to the bibliography file**. In the starter it sits in the main project folder, reached with a relative path (see section 7).
-- **Cite in the text with a short key**. The starter cites `@cdc-nhanes`.
-  - It renders as an author–year link, and hovering shows the full citation.
-  - You don't type the full reference yourself.
-- **Switch citation styles on the fly** (APA, Chicago, MLA…) by pointing Quarto at a citation style file. Formatting is handled for you, including periods, initials and spacing. Content errors are still yours, such as a missing year.
-- **Why it matters**: thesis committees often nitpick hand-typed citations in Word documents. Generated bibliographies avoid that whole class of errors.
-- **Reference list placement**: Quarto prints the references at the end. By default it lists only the works you actually cited, and an option forces all entries. In slides, add a mostly empty final slide so the references have somewhere to go.
+*00:57:37–01:01:01*
 
-### 7. Relative paths
+- **Task**: take an image from one of your previous homework assignments and work through the starter's questions: Who is the audience? What is the question? Why does it matter? What is the evidence?
+- **Source note with a citation**: the starter cites the data source through the bibliography. On the rendered slide it appears as an author–year link, and hovering shows the full citation. You didn't type the full reference; Quarto pulled it from the bibliography file. This works in ordinary documents too.
+- **Limitation slide**: for the same image, write the limitation.
+- **Then render**: 5–10 minutes of work time to check that rendering worked for everyone.
 
-- **Working directory / starting point**: when Quarto renders a file, it looks for other files starting from *the folder that file is in*.
-- **`../`**: means "go one folder up". From the Assignment 8 `submission/` folder:
-  - `../` is the `assignment08-communication` folder.
-  - `../../` is the `assignments` folder.
-  - `../../../` is the main project folder, where the bibliography file and the instructor's `nhis1.png` live.
-- **"Bibliography file not found"** (or a missing image) almost always means the combination of dots is wrong for where the file actually is.
-- **VS Code "Copy Relative Path"** gives the path *from the project root*, not from your slide file. Convert it by adding the right number of `../` at the front. **Copy Path** gives the full absolute path.
-- **When asking an AI**: you may need to tell it to use the `.qmd` file's folder as the starting point for paths.
+### 13. Work time: group submissions and AI-use disclosure
 
-### 8. Images, captions and slide formatting
+*01:01:01–01:09:49*
 
-- **Markdown image syntax**: `![caption](path-or-URL)`.
-  - The `!` marks it as an image rather than a link.
-  - Text in the square brackets becomes the figure caption.
-- **Three ways to point to an image**:
-  1. A relative path from your slide file.
-  2. A full path.
-  3. A URL to an image already pushed to GitHub. On GitHub, open the image, right-click it, and choose **Copy image address**. The URL should end in the image extension, such as `.png`.
-- **Placeholder images**: placekitten.com returns an image of any size you request, for example 300×200. In class this did not work as a Markdown image (see below).
-- **Tables can be saved as images**: table packages produce output that ends up as an image.
-- **New slide = `##`**: a level-2 Markdown heading starts a new slide. `#` is the biggest heading level. There is no "new slide" button.
-- **`{.smaller}`**: added after a slide's `##` title, it shrinks that slide's text (the instructor's recollection: to about 80%). It can also be set for the whole deck in the YAML.
-  - **Avoid it when you can**: it is hard to read from the back of a large room.
-  - Going smaller still needs custom CSS, which is rarely a good idea. Quarto's defaults are chosen to stay readable.
-- **Bullets**: use `-` or `*`, indent for sub-bullets.
-- **Numbered lists**: Markdown renumbers automatically. Items typed as 1, 2, 5 render as 1, 2, 3, which makes rearranging easy. The instructor still tidies the numbers himself.
+- **Group confusion**: some groups had shifting membership and were unsure whose project they were working on. Whatever a group submits is treated as its current work. Make sure every member knows where the project stands (see Questions).
+- **Tell the TAs**: after submitting, message the TA through Canvas so the teaching team knows to go back and look.
+- **Problems panel noise**: warnings from the generated output file can be ignored, as can spell-checker flags.
+- **AI-use disclosure**: being upfront about where you used AI is expected. Examples are help with code, or copy-editing and typo-fixing, while you still worked out the variables yourself. The instructor compared it to the conflict-of-interest statement presenters give in public health even when the answer is "none" (see Questions).
 
-### 9. Speaker notes and speaker view
+### 14. Inserting an image: paths and URLs ([Add Evidence](https://ehsanx.github.io/HDSx/weeks/week09-science-communication/comm03-revealjs-starter.html#add-evidence))
 
-- **Speaker notes**: put a `::: {.notes}` … `:::` block inside a slide.
-  - Technically this is a Markdown "div" with the class `notes`.
-  - The notes do *not* appear on the rendered slide.
-- **Speaker view**: open it with **S** or from the hamburger menu. It shows:
-  - The current and next slide.
-  - A clock and timer.
-  - Your notes.
-  - Several layouts.
-  - Useful with two screens, or when recording the final presentation.
-- **Codespaces limitation**: speaker view and PDF export may not work inside Codespaces. Download the HTML file and open it locally.
-- **Instructor's style**: he keeps minimal text on slides and uses the slide itself as his cue. Writing full notes or scripts is fine if you need them.
-- The textbook adds that speaker notes are not a place to hide essential limitations. Keep those on the slide or in a visible caption ([Speaker Notes](https://ehsanx.github.io/HDSx/weeks/week09-science-communication/comm03-revealjs-starter.html#speaker-notes)).
+*01:10:43–01:21:01*
 
-### 10. One source, many outputs
+- **First, know where the image is.**
+- **Placeholder trick**: if you need a temporary image of known size, a site such as placekitten.com returns an image at the dimensions you request, e.g. 300 by 200 for a slide shape.
+- **Option 1: a path in the repository**: right-click a file in the Explorer and choose **Copy Path** or **Copy Relative Path**.
+  - **Copy Relative Path** gives the path from the project root, not from the slide deck, so you must rewrite it from the deck's point of view.
+  - Example: to reach an Assignment 6 image from `submission/`, go up to the Assignment 8 folder, up to `assignments/`, then down into the Assignment 6 folder and to the file.
+- **Option 2: a GitHub URL**: because your work is committed and pushed, the image is on GitHub. Open it there, right-click the image and choose **Copy image address**. The URL should end in the image extension, e.g. `.png`.
+- **Markdown image syntax**: `![](url-or-path)`. The leading `!` tells Markdown this is an image to display, not just a link. Tables can be saved as images and inserted the same way.
 
-- **Same `.qmd`, different format**: rendering the slide file as HTML gives a normal scrolling report, where each `##` slide title becomes a section heading. Rendering as Typst gives a PDF document.
-- **Your mileage will vary**: slides and documents serve different audiences. A textbook chapter with long sections won't fit on slides.
-- **PDF of slides**: Reveal.js PDF export mode, then print to PDF, gives one slide per page. One statistics instructor shares his slides with students this way.
-- **Trade-off**: interactive elements (drop-downs, scrollable maps) only work in HTML, because a browser can run them. A PDF is static. This is a big reason data science talks use HTML slide decks.
+### 15. Troubleshooting a broken image (and a movement break)
 
-### 11. Publishing an HTML file with GitHub Pages
+*01:21:01–01:29:46*
 
-- **Any HTML file can become a website**, whether a report or a Reveal.js deck.
-- **`index.html`**: the file a web server looks for as a site's home page. Every site's front page is an `index.html`.
-- **Steps**:
-  1. Check the deck is self-contained (`embed-resources: true`), and open it to confirm it looks right.
-  2. Rename it to `index.html`.
-  3. Create a new repository: the **+** button on GitHub, or go straight to github.com/new.
-     - The instructor starts demo repository names with a date, so each is unique and he can repeat a practice on different days without inventing new names.
-     - The name becomes part of the website URL.
-     - The repository must be **public**, since private Pages requires a paid account.
-     - Add a README so it isn't empty.
-     - Add a license.
-  4. Upload `index.html`. Uploading through the website avoids most Git commands.
-  5. **Settings → Pages**: choose "Deploy from a branch", branch `main`, folder `/ (root)`, not `docs`. Then **Save**.
-  6. Wait a few minutes while GitHub builds the site. Before that, clicking the file shows the code that makes the website, not the website itself.
-  7. Optional: in the repository's **About** section (gear icon), tick the option to use the GitHub Pages website, which puts a shortcut link on the repo page.
-- **Site URL format**: `<username>.github.io/<repository-name>`, which is `github.io` rather than `github.com`.
-- **Licenses**:
-  - **MIT**: for code. Anyone may copy and use it, and you aren't liable if it breaks something.
-  - **Creative Commons**: for prose, text and images. A public licence anyone can use.
-  - A license tells visitors what they may do with your public work.
-- **Portfolio**: each repository can be its own website. The instructor hosts his conference talks this way.
+- **What happened**: after inserting a GitHub image URL and rendering, the image showed as broken. One URL first failed because a `.png` had been appended to it incorrectly.
+- **Asking Copilot**: the instructor asked Copilot to "fix my image to show up when we're rendering". Copilot didn't respond at first. Its reply suggested it might not have internet access to check the URL.
+- **Treat it as a learning moment**: working out why something isn't showing is part of the process.
+- **Movement break** (01:25:03): a guest led a short stretch (shoulder circles, twists, side stretches, neck stretches) while the instructor debugged.
 
-### 12. Disclosing AI use
+### 16. The fix, local images, and figure captions ([Add Evidence](https://ehsanx.github.io/HDSx/weeks/week09-science-communication/comm03-revealjs-starter.html#add-evidence))
 
-- Be upfront about where you used AI, for example "help with the code" or "copy-editing and typos". It is now almost expected. If you don't mention it at all, the instructor will assume you used it anyway.
-- Treat it like the conflict-of-interest disclosure at the start of public health talks: you state it even when the answer is "none".
+*01:29:46–01:33:42*
+
+- **Likely cause**: the rendered deck was already open in the browser, and it wasn't closed and reopened after re-rendering, so an old copy was shown. Close the file, re-render, then reopen it.
+- **Local image with a relative path**: the instructor downloaded the image into the main project folder as `nhis1.png` and referred to it as `../../../nhis1.png`: up from `submission/`, up from the communication folder, up from `assignments/`.
+- **Key rule**: when Quarto renders a single file, it looks for other files starting from **the folder that file is in**.
+- **Captions**: put the caption text inside the square brackets: `![Caption text](path)`. Re-render and reopen to see it under the image.
+- **Asking AI to insert images**: you may need to tell it to use the slide `.qmd` file's folder as the starting point when the image is outside the current folder.
+
+### 17. Shrinking slide text with `.smaller` ([Accessibility Check](https://ehsanx.github.io/HDSx/weeks/week09-science-communication/comm05-assignment-a8-and-reference.html#accessibility-check))
+
+*01:33:42–01:37:02*
+
+- **The problem**: a limitations and next-steps slide with too much text overflows the slide.
+- **The fix**: add `{.smaller}` after the slide's heading. Text on that slide becomes smaller, roughly 80%, the instructor believed. A deck-wide setting also exists, which he uses for code-heavy talks.
+- **Going smaller still**: for anything beyond `.smaller` you'd need custom CSS or HTML, perhaps written with Copilot. He rarely does this; Quarto's defaults are chosen to be readable.
+- **Readability check**: from the back of the room, even `.smaller` text is hard to read. Your laptop screen is misleading because you sit close to it.
+
+> [!WARNING]
+>
+> Avoid `.smaller` if you can. It looks fine on your laptop but is hard to read from the back of a room. Treat it as the smallest text you should ever present.
+
+### 18. Making new slides and rendering one file to several formats
+
+*01:37:02–01:41:16*
+
+- **New slide = `##`**: Quarto splits slides at level-2 (H2) headings. `#` (H1) is the large title level. There is no "new slide" button; you write `##` and a heading. Example: a `## AI usage` heading created a new slide.
+- **Same source, other formats**: the render menu still offered the other formats. Rendering the same file to ordinary HTML gave a normal scrolling report with the H2 headings as section titles. Rendering to Typst gave a PDF of the normal document, not the slides.
+- **Your mileage will vary**: slides and documents serve different audiences. A textbook chapter with lots of text under each heading won't fit on slides. Think about the format you are presenting in.
+- **When it helps**: a linear version of a deck is handy for note-takers, e.g. students who import notes into OneNote.
+
+### 19. Markdown extras and the references slide
+
+*01:41:16–01:44:24*
+
+- **Bullets**: start lines with `-` or `*`; the instructor uses dashes. Indent a line to nest it.
+- **Numbered lists**: Markdown renumbers automatically. A list written `1.`, `2.`, `5.` rendered as 1, 2, 3, so you can cut and paste items freely. The instructor still renumbers the source.
+- **Automatic bibliography**: when you use a bibliography, Quarto prints the formatted reference list at the end. By default only references you actually cited are listed; an option forces all of them in.
+- **Give references their own slide**: the list is added at the very end, so create a final, nearly empty slide to hold it.
+
+### 20. Navigating the deck and PDF export
+
+*01:44:24–01:47:05*
+
+- **Menu (bottom left)**: quick overview of all slides, which is more useful when slides have good headings.
+- **PDF export mode** (under Tools): this didn't work inside Codespaces. After downloading the HTML file it worked: enter the mode, print to PDF, and you get one slide per page. A statistics instructor at UBC hands out his Quarto slides this way.
+- **Trade-off**: PDFs are static. Interactive elements such as drop-down boxes or a scrollable map only work in HTML.
+- **Why data science talks use HTML slides**: a browser can run interactive visualisations, which is why many external data science talks use Reveal.js or similar HTML slides.
+
+### 21. Speaker notes and speaker view ([Speaker Notes](https://ehsanx.github.io/HDSx/weeks/week09-science-communication/comm03-revealjs-starter.html#speaker-notes))
+
+*01:47:05–01:53:47*
+
+- **Styles of presenting**: the instructor keeps slide text minimal and uses bold words on the slide as his own cues. Others need full notes or a script, and Reveal.js supports that.
+- **Writing notes**: inside a slide (after its `##` heading), open a block with `::: {.notes}`, write your notes, and close it with `:::`.
+  - A student pointed out that this is a **div**, an HTML container element. Technically it is a div with the class `notes`.
+  - Copilot kept auto-completing the instructor's typing here, which he called "the worst for teaching because it just does it for you".
+- **Notes don't show on the slide**: that is deliberate, since the audience shouldn't see your notes.
+- **Speaker view**: open it from the menu or press **S**. In Codespaces you may need to download the HTML first. It shows a clock and timer, the current and upcoming slide, and your notes, and the layout can be changed. On two screens you move it to your own monitor. This suits recording the final presentation, e.g. in a booked room.
+- **`embed-resources` revisited**: the downloaded deck is one file with everything inside. If you remove `embed-resources`, you get an extra folder. The HTML alone then shows a basic unstyled webpage with no styling.
+
+### 22. Publishing a deck with GitHub Pages
+
+*01:53:47–02:04:16*
+
+- **Idea**: the web runs on HTML files, so any HTML file, whether a report or a Reveal.js deck, can be served by GitHub as a real website. This was a bare-minimum version; the full topic would take a whole class.
+- **Create a new repository**: use the `+` button or go to `github.com/new`.
+  - The instructor starts demo repository names with a date. Names must be unique, the date lets you practise repeatedly, and the name becomes part of the website URL.
+  - It must be **public** (private Pages requires payment). Add a **README** so the repository isn't empty.
+  - Add a **license** so others know what they may do. MIT is for code: copy it freely, no warranty. Creative Commons licences are for prose and images.
+- **Prepare the file**: make sure the slides are self-contained and open correctly, then rename the file `index.html`. A website's home page is always `index.html`.
+- **Upload** `index.html` to the repository; the web upload avoids most Git commands.
+- **Turn on Pages**: open Settings, then **Pages**, choose **Deploy from a branch**, branch `main`, folder root (not `docs`), and Save. Wait a few minutes while GitHub builds the site. Before that, clicking the file shows its source text, not the website.
+- **Website URL**: `username.github.io/repository-name`, with `github.io` instead of `github.com`. Using the gear icon on the repository page, tick the option to show the Pages URL as a shortcut. The instructor's PyData Global 2025 LLM talk is published the same way.
+
+### 23. Why share by URL, and work time
+
+*02:04:16–02:09:34*
+
+- **The full pipeline**: write in Quarto, interweaving code, prose and output (literate programming). Render to HTML or Reveal.js, make it self-contained, rename it `index.html`, put it on GitHub, and turn on Pages.
+- **Why it matters**: a strong analysis with honest limitations is useless if you have no way to share it. A stable URL can go on a résumé, another website, or a QR code at a talk.
+- **Building a portfolio**: over time, a GitHub profile full of repositories, some with website views, is how a computational portfolio grows.
+- **Remaining ~30 minutes**: finish the slide assignment. Check the bibliography works, add an image with a caption, use bullets, and try speaker notes. Optionally, try deploying the deck as a website, with help available.
+
+## Not reached in class
+
+- [Peer Feedback](https://ehsanx.github.io/HDSx/weeks/week09-science-communication/comm04-peer-feedback.html)
 
 ## Code from class
 
-No R was run this session. The code below is Quarto YAML and Markdown spoken through in class, plus the render command shown in the terminal.
+No R command history or console capture was provided for this session. The code below is either spoken clearly in class or taken from the textbook where the class used it.
 
-### Turning the document into a Reveal.js deck
+### Switching the starter to Reveal.js slides
 
 Textbook: [Copy the Starter into Your A8 Folder](https://ehsanx.github.io/HDSx/weeks/week09-science-communication/comm03-revealjs-starter.html#copy-the-starter-into-your-a8-folder)
 
-The class copied `starter-slides.qmd` from `assignments/assignment08-communication/` into `assignments/assignment08-communication/submission/`. In class the instructor kept the name `starter-slides.qmd`. The textbook says to **rename the copy `slides.qmd`**, which is the file name Assignment 8 requires, and never to edit or render the original template.
-
-Key YAML settings discussed (the starter also links a bibliography file in the main project folder):
-
 ```yaml
-format:
-  revealjs:
-    slide-number: true      # show slide numbers so people can refer to and jump to slides
-    embed-resources: true   # put fonts, JS, CSS and images into ONE html file
+format: revealjs          # the one change that turns a document into slides
+slide-number: true        # show slide numbers
+embed-resources: true     # put images, fonts and Reveal.js code inside one HTML file
 ```
 
-Rendering. The VS Code "Quarto: Render Document" command runs a command of this form, and the textbook gives this one for the renamed file:
+The starter file already has these settings, plus a `bibliography:` line pointing three folders up (`../../../`) to the project root. Check the starter itself for the exact layout of the header.
+
+### Rendering the deck from the terminal
+
+Textbook: [Copy the Starter into Your A8 Folder](https://ehsanx.github.io/HDSx/weeks/week09-science-communication/comm03-revealjs-starter.html#copy-the-starter-into-your-a8-folder)
 
 ```bash
 quarto render assignments/assignment08-communication/submission/slides.qmd
 ```
 
-In class the terminal also showed `--to revealjs` appended. That forces Reveal.js output; compare `--to html`, `--to typst`, `--to pdf`.
+This is the textbook's command for the renamed `slides.qmd`. In class the copied file kept the name `starter-slides.qmd` and was rendered from VS Code (**Quarto: Render Document**). VS Code ran `quarto render` on the file's full path with `--to revealjs` added to force the slide format.
 
-### Citing the data source
-
-Textbook: [Add a Source Note](https://ehsanx.github.io/HDSx/weeks/week09-science-communication/comm03-revealjs-starter.html#add-a-source-note)
-
-```markdown
-@cdc-nhanes   <!-- citation key from the bibliography file; renders as an author–year link -->
-```
-
-### Inserting an image with a caption
+### Inserting images and captions
 
 Textbook: [Add Evidence](https://ehsanx.github.io/HDSx/weeks/week09-science-communication/comm03-revealjs-starter.html#add-evidence)
 
 ```markdown
-![Caption text goes here](../../../nhis1.png)   <!-- from submission/ up 3 folders to the project root -->
+![](https://...image-address-copied-from-GitHub....png)   <!-- URL must end in the image extension -->
+
+![This is the caption for the figure](../../../nhis1.png)  <!-- 3 folders up from submission/ to the project root -->
 ```
 
-The image can also be given as a full URL copied with **Copy image address** from GitHub. The URL must end in the image extension, such as `.png`. The textbook's own example points at an Assignment 5 figure:
+The textbook's example path is `![](../../assignment05-visualization/submission/corrected-plot.png)`, also relative to the A8 `submission/` folder.
+
+### Smaller text, new slides, and lists
 
 ```markdown
-![](../../assignment05-visualization/submission/corrected-plot.png)
-```
-
-### New slides, smaller text, lists
-
-```markdown
-## Limitations and next steps {.smaller}   <!-- ## starts a new slide; .smaller shrinks its text -->
+## Limitations and next steps {.smaller}
 
 - This is a bullet
 - Here's another bullet
   - This is an indented bullet
 
-1. One
-2. Two
-5. Five   <!-- renders as 3: Markdown renumbers automatically -->
+1. Number one
+2. Number two
+5. Renders as 3. Markdown renumbers the list
+
+## AI usage
 ```
 
+Each `##` heading starts a new slide; `{.smaller}` shrinks the text on that slide only.
+
 ### Speaker notes
+
+Textbook: [Speaker Notes](https://ehsanx.github.io/HDSx/weeks/week09-science-communication/comm03-revealjs-starter.html#speaker-notes)
 
 ```markdown
 ## Evidence
 
+Slide content the audience sees.
+
 ::: {.notes}
-These notes appear only in speaker view (press S), not on the slide.
+Notes only you see in speaker view (press S).
 :::
 ```
 
 ### What went wrong live
 
-- **Placeholder image wouldn't display**: the placekitten.com link did not work as a Markdown image. The instructor's diagnosis was that the URL needs to end in an image extension such as `.png`. He switched to a real image already in a GitHub repository, copied with **Copy image address**, and also downloaded the image into the project root as `nhis1.png` and referenced it with `../../../`.
-- **Image still "missing" after fixing the path**: the old rendered deck was still open in the browser, so the instructor was looking at a stale copy, not the new render. **Fix:** close the rendered file, re-render, then reopen it.
-- **Copilot chat wouldn't send**: Copilot stopped responding mid-demo and later seemed to suggest it had no internet access. It started working again without a clear cause.
-- **Copilot autocompleting during teaching**: while the instructor typed the `::: {.notes}` block, Copilot kept inserting suggestions. He noted this is why autocomplete is bad for learning: it does the work for you.
-- **PDF export and speaker view inside Codespaces**: these didn't work in the Codespaces preview. **Fix:** download the self-contained HTML file and open it locally.
+- **Broken image from a GitHub URL**: the first image address had a `.png` wrongly appended. After that was fixed, the rendered deck still showed a broken image. The cause was most likely that the already-open rendered file wasn't closed and reopened after re-rendering. Fix: close the deck, re-render, reopen. Make sure the copied URL ends in the image extension.
+- **Copilot not responding**: when asked to fix the image, Copilot stalled. Its reply suggested it might not have internet access to check the URL, so it couldn't verify an online image.
+- **Copilot autocompleting during teaching**: while the instructor typed the `::: {.notes}` div, Copilot kept filling it in, which hides the steps you're trying to learn.
+- **PDF export and speaker view inside Codespaces**: neither opened in the Codespaces browser preview. Downloading the self-contained HTML file and opening it locally worked.
 
 ## Questions
 
-- **Q:** A student explained that their group membership had shifted and they only had their old groups' work. Whose project should they submit?
-  **A:** Whatever you submit is treated as the group's final product. Make sure everyone in the group knows where the project is. After submitting, message the TAs through Canvas so they know to go back and look.
-- **Q:** VS Code's Problems panel shows warnings from the generated output file. Should these be fixed?
-  **A:** Ignore problems reported in the generated file. You can't fix them there, because everything comes from your `.qmd` source. Spell-checker flags can also be ignored.
-- **Q:** How do I put my figure into the slide? (asked while filling in the starter)
-  **A:** For now, just write the wording on the slide. The instructor showed how to insert images right afterwards (see Knowledge Point 8).
-- **Q:** A student asked about the AI-use note: is it a problem to say you used AI?
-  **A:** You won't lose points for using it. Be upfront about where you used it, for example help with code or copy-editing typos. It's almost expected, like the conflict-of-interest disclosure at public health talks.
-- **Q:** Is the image showing up for anyone else, or is it broken for everyone? (the instructor checking with the class during the image demo)
-  **A:** The cause turned out to be the stale, still-open rendered file. Close it, re-render and reopen.
+- **Q:** (question inaudible) A student whose group membership had changed asked which project and submission counted for their group.
+  **A:** Whatever the group submits is treated as its current, final work. Make sure every member knows where the project stands, and after submitting, message the TA on Canvas so the teaching team knows to go back and look.
+- **Q:** (question inaudible) A student asked about problems or warnings showing up in VS Code after rendering.
+  **A:** If the problems come from the generated output file, ignore them; there is almost nothing you can fix there, because everything comes from your source `.qmd`. Spell-checker flags can also be ignored.
+- **Q:** (question partly inaudible) A student asked whether, and how much, to disclose AI use, since most people now use it.
+  **A:** Be upfront and say where you used it, such as help with code or copy-editing and typos, while the thinking about variables was your own. It is almost expected, and leaving it out makes people assume you used it anyway. He compared it to conflict-of-interest disclosures in public health, which presenters state even when the answer is "none".
 
 ## Assignments
 
-- [ ] **Assignment 8: Scientific Communication**, due the Monday after the Week 9 class, 4:00 PM (per the textbook). Put all files in `assignments/assignment08-communication/submission/`.
-  - `slides.qmd`, a copy of the starter renamed, or `slide-outline.qmd`.
-  - The rendered `slides.html` or `slide-outline.html`.
-  - `plain-language-summary.md`, 150–250 words.
-  - `peer-feedback.md`.
-  - `source-note.md`.
-  - `ai-use-note.md`.
-  - Submit your GitHub repository link on Canvas after committing and syncing.
-- [ ] In class: fill out the starter slides for your group project.
-  - Audience, question, why it matters.
-  - Evidence: one image from a previous homework, with a caption.
-  - Source note and bibliography, rendering correctly.
-  - Limitation.
-  - Optionally, speaker notes.
-- [ ] Peer review / feedback exchange this week. Per the textbook, the Canvas Discussion exchange is also due the Monday after the Week 9 class, 4:00 PM.
-- [ ] Optional: publish your deck as a GitHub Pages site (rename it to `index.html`). The instructor offered help debugging this in class.
+- [ ] [Assignment 8: Scientific Communication](https://ehsanx.github.io/HDSx/assignments/assignment08-communication/README.html): due the Monday after the Week 9 class, 4:00 PM. Build a 3–5 slide Reveal.js deck (`slides.qmd` and `slides.html`) or a structured outline, plus `plain-language-summary.md`, `peer-feedback.md`, `source-note.md` and `ai-use-note.md`, all in `assignments/assignment08-communication/submission/`. Submit your repository link on Canvas.
+- [ ] Complete this week's peer review, including the Canvas Discussion exchange by the same Monday, 4:00 PM deadline.
+- [ ] Final project: a recorded [presentation (narrated deck)](https://ehsanx.github.io/HDSx/milestones/m5-presentation/README.html); this week's slide work feeds into it.
 
 ## Textbook
 
-- [Week 9: Why Communication Is KT](https://ehsanx.github.io/HDSx/weeks/week09-science-communication/comm01-overview-and-goals.html): the one-audience, one-question, one-visual task and writing for the audience.
-- [Week 9: Claim, Evidence, Limitation](https://ehsanx.github.io/HDSx/weeks/week09-science-communication/comm02-claim-evidence-limitation.html): the BMI limitation and stating caveats and source notes up front.
-- [Week 9: Revealjs Starter](https://ehsanx.github.io/HDSx/weeks/week09-science-communication/comm03-revealjs-starter.html): copying the starter into `submission/`, rendering, adding images with relative paths, the `@cdc-nhanes` source note, and speaker notes.
-- [Assignment 8: Scientific Communication](https://ehsanx.github.io/HDSx/assignments/assignment08-communication/README.html): the assignment the in-class slide work feeds into.
+- [Week 9: Communication of Scientific Findings](https://ehsanx.github.io/HDSx/weeks/week09-science-communication/): the week's overview and the starter slides the class worked from.
+- [Why Communication Is KT: The Week 9 Task](https://ehsanx.github.io/HDSx/weeks/week09-science-communication/comm01-overview-and-goals.html#the-week-9-task): one audience, one question, one figure or table.
+- [Claim, Evidence, Limitation](https://ehsanx.github.io/HDSx/weeks/week09-science-communication/comm02-claim-evidence-limitation.html): keeping limitations and source notes visible.
+- [Why Communication Is KT: Match the Message to the Audience](https://ehsanx.github.io/HDSx/weeks/week09-science-communication/comm01-overview-and-goals.html#match-the-message-to-the-audience): writing for the general public.
+- [Revealjs Starter: Copy the Starter into Your A8 Folder](https://ehsanx.github.io/HDSx/weeks/week09-science-communication/comm03-revealjs-starter.html#copy-the-starter-into-your-a8-folder): copying the starter and rendering it.
+- [Revealjs Starter: Add a Source Note](https://ehsanx.github.io/HDSx/weeks/week09-science-communication/comm03-revealjs-starter.html#add-a-source-note): the bibliography citation on the starter's evidence slide.
+- [Revealjs Starter: The Three-Slide Story](https://ehsanx.github.io/HDSx/weeks/week09-science-communication/comm03-revealjs-starter.html#the-three-slide-story): the question, evidence and limitation slides students filled in.
+- [Revealjs Starter: Add Evidence](https://ehsanx.github.io/HDSx/weeks/week09-science-communication/comm03-revealjs-starter.html#add-evidence): inserting images with relative paths.
+- [Assignment 8 Walkthrough: Accessibility Check](https://ehsanx.github.io/HDSx/weeks/week09-science-communication/comm05-assignment-a8-and-reference.html#accessibility-check): keeping slide text readable (the `.smaller` discussion).
+- [Revealjs Starter: Speaker Notes](https://ehsanx.github.io/HDSx/weeks/week09-science-communication/comm03-revealjs-starter.html#speaker-notes): the notes div and speaker view.
+- [Assignment 8: Scientific Communication](https://ehsanx.github.io/HDSx/assignments/assignment08-communication/README.html): the assignment the slides are for.
 
 ---
 
-- prompt: prompt-notes.md @ fae1d38
-- prompt-hash: 6b9690e1e746
+- prompt: prompt-notes.md @ 47ff9ea
+- prompt-hash: d3f96f95a529
 - model: claude-opus-5-5 (requested: opus)
 - backend: claude
 - inputs: transcript-plaud.md, materials.md
-- generated: 2026-11-26
+- generated: 2026-12-02

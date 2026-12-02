@@ -1,459 +1,431 @@
-# Week 1: Course Introduction, R and the Tidyverse, and Loading the NHANES Data
+# Week 1: Course Introduction, Reading R Code, and Loading the NHANES Data
 
-Date Time: 2026-09-15 11:00:00
+Date: 2026-09-15
 
 Instructor: Daniel Chen
 
 ## Summary
 
-This first lecture of SPPH 381H covered what the course is and how it runs, then worked through a first piece of R code that loads a real health dataset. The course's main thesis is **"just because code runs doesn't mean the code is correct."** AI tools such as GitHub Copilot and Claude now make writing code cheap. The student's job is therefore to read, check and guide code, not to type it from scratch. Guiding an AI well means telling it both what you want and what you do *not* want, and that requires knowing enough about code and data to say so. The course has no exam. It runs on individual assignments (best four of six count) and a group milestone project that ends in a report and a presentation. Everything happens in a GitHub Codespace, so nothing needs to be installed on your own computer.
+This was the first session of SPPH 381H. Daniel Chen introduced himself as the instructor and as the editor of the course textbook, *Health Data Science: AI and Knowledge Translation* (HDSx). The textbook was written by Ehsan and a group of students. Daniel set out the course's central idea: AI tools now make code cheap to produce, so the real skill is reading, checking and guiding code. **Just because code runs doesn't mean it is correct.** He covered the course structure (no exam, individual assignments, then group milestone projects) and the week-zero setup (a GitHub account, the GitHub Student Pack, and the course workspace in GitHub Codespaces). He also gave rules for using AI safely with health data and explained that lectures are voice-recorded and summarised by an AI model.
 
-The first coding half went through the textbook's reference code for loading a cleaned NHANES extract, `examples/nhanes-equity/data/nhanes_equity_v6.csv`, almost word by word. Along the way it introduced several core ideas:
+The middle of the session walked through the textbook's first block of R code, almost word by word, and then ran it live in an R console. Students learned what `library(tidyverse)` does and what a function and its arguments are. They also learned how working directories and file paths work, what CSV, TSV and fixed-width files are, and how `read_csv()` loads a dataset into a variable. They saw how `glimpse()`, `dim()` and `summary()` let you inspect it. The live demo included a misspelled package name and the tidyverse "conflicts" message. Daniel also took apart AI-style "defensive" code (`file.exists()`, square-bracket subsetting, `if` and `stop()`) to show why language models write so much checking code.
 
-- `library(tidyverse)` and why languages make you load packages.
-- The tidyverse "conflicts" message, which is red text but not an error.
-- The working directory and relative file paths.
-- CSV files and why to move away from Excel for analysis.
-- Variables and the `<-` assignment arrow.
-- Reading data with `read_csv()` and checking it with `glimpse()`.
-- Column data types (`chr`, `dbl`) and `NA` for missing values.
+The final hour moved from code to the data itself. Daniel covered missing-value codes in survey data (such as 99 and 98), recording where your data came from (provenance) and its version, and RDS files. He stressed survey weights and the limits of who NHANES samples. He warned against reporting raw code output as a result. The session ended with the "activity card" exercise, in which each student picks a health dataset and documents its source, licence, geography and variables. Submitting that card is this week's assignment.
 
-The instructor then broke down the "defensive" code that AI assistants often write: a vector of candidate paths, `file.exists()`, a true/false filter, `[1]`, and `if (...) stop(...)`. He explained that LLMs write this kind of checking code because they only "see" what gets printed to the screen.
+## Key takeaways
 
-The last part moved from code to understanding data. Topics were:
-
-- **Provenance:** record where the data came from, which version, and when you downloaded it.
-- **The RDS format.**
-- **Missing-value codes** such as 99 and 98 in survey codebooks.
-- **Survey weights:** analysing survey data without its weights gives inaccurate claims about the population.
-- **Who a dataset does and does not cover:** NHANES excludes military and incarcerated people.
-- **Licensing.**
-- **Presentation:** raw `summary()` output is not a result you can hand to anyone.
-
-The session ended with students starting the week 1 assignment, a data card for a health dataset of their choosing.
+- Just because code runs doesn't mean it is correct; your job is to read, check and guide code, much of it written by AI.
+- Never paste a real row of health data into an AI tool; give it variable names and examples, or have it generate a fake dataset.
+- A file path only works relative to the working directory (R's starting point), and capitalisation and spaces in folder names matter.
+- Use `glimpse()` to check each column's data type: a column you expect to be numeric showing up as `<chr>` signals something non-numeric hiding in the data.
+- Survey datasets like NHANES use codes such as 99 or 98 for different kinds of missingness, and you need the codebook to interpret them.
+- Population claims from survey data must use the survey weights, and you must not generalise beyond the population that was actually sampled.
+- Raw output such as `summary()` is exploratory work, not a result; findings have to be written up so a non-coder can understand them.
 
 ## Knowledge Points
 
-### 1. How this course works
+### 1. Welcome and the course philosophy
 
-- **Main thesis**: just because code runs doesn't mean it is correct. Writing code is no longer the hard part; dealing with, reading and checking what AI/LLM tools produce is.
-- **Reading over writing**: you need to be able to read code, or at least recognise what is happening. You do not need to type large amounts from scratch. Lectures break code down almost word by word so it becomes less intimidating over time.
-- **Guiding AI tools**: telling an LLM "analyse this dataset" gets *some* analysis. You get much better results when you tell it what you want, how to do it, and what *not* to do. You end up typing more English prose than code.
-- **Assessment**:
-  - There is no exam.
-  - Individual assignments teach the mechanics. Your best **four out of six** count, so a missed assignment is simply dropped as a zero.
-  - The group **milestone project** starts about a month in, in groups of three or four. You may form your own group; anyone left over is placed in one.
-  - The project ends in a report and a presentation. Code that makes a plot or table is not useful if you can't present what it means.
-- **Deadlines**: assignments are due **Mondays at 4 pm**. Class meets on Tuesdays. Due dates appear in Canvas, but the course textbook is the main reference.
-- **Assignment Schedule page**: a new page in the course textbook that puts every assignment, individual or milestone, into one table.
-- **Course materials**: nearly all materials are on the course website (the textbook), which is hosted on GitHub and not behind Canvas. The syllabus lives there too; Canvas just links back to it. The website is built with the same tools you will learn, including Quarto, which comes later in the course.
-- **Health data science workspace**: a GitHub repository where all the course work happens.
-  - **Fork** it, meaning make your own copy on GitHub.
-  - Click **Code**, then **Codespaces**, then **Create codespace on main**.
-  - **GitHub Codespaces** is a ready-to-use coding environment that runs in the browser, so nothing needs installing locally. You upload your datasets there.
-  - Optional appendix chapters explain how to install R on your own computer.
-- **GitHub account and Student Pack**: you need a GitHub.com account. The GitHub Student Pack gives free credits for tools you would normally pay for, including the AI tools used in the course. If it doesn't apply to your account (for example, it expired from a past registration), post on the Canvas message board. Git and GitHub collaboration is covered in about two weeks.
-- **Lecture recordings and AI summaries**:
-  - Lectures are voice-recorded and transcribed. An LLM then summarises each transcript, and the transcripts will be posted on GitHub.
-  - Use the summary's headings as a self-check: for each heading, ask whether you understand it and what words you'd expect to see under it.
-  - Once Git has been covered, the class can collectively edit the prompt that generates these summaries. You could then reuse it for your other courses.
-  - If you don't want to be recorded, wait until the recorder is turned off at the end of class before asking a question.
+*00:00:00–00:04:41*
 
-### 2. Using AI tools safely with health data
+- **Who teaches the course**: Daniel Chen teaches SPPH 381H and edits the textbook as the course runs. It is the first time the course has been offered. He has an MPH in epidemiology and knows the datasets the course uses.
+- **No prior coding needed**: the course is designed for people who have never coded. You will not have to type much code, but you must be able to read it, or at least recognise what is happening.
+- **Tools cost nothing**: the AI tools come through the GitHub Education pack and GitHub Codespaces. Daniel may sometimes show Claude Code, which he pays for himself, so you can see a full "agentic" AI coding system in action.
+- **Why reading matters more than writing**: modern language models (LLMs, the models behind tools like ChatGPT, Claude and Copilot) write code well. The hard part is now judging their output. Using these tools mostly means reading code and plans and writing English prompts.
+- **Guiding the model**: you get better results when you tell the model what you want *and* what you don't want ("do it this way, don't do that"). That requires subject knowledge, which is where the "knowledge translation" in the course name comes in.
+- **Main thesis**: just because code runs doesn't mean the code is correct.
 
-- **Never paste real rows of data into an AI model.** The course datasets are public, so a slip is harmless here. In a job, though, you may work with hospital data full of patient identifiers, and a single row can represent a real person.
-- **What to share instead**: describe your data. For example: "my variable is called X, and here are some examples of what it contains."
-- **Fake example datasets**: ask the AI to *generate a fake dataset with these column names*.
-  - It doesn't need to match your real data's distribution; it only needs to be realistic enough to run code on.
-  - You can tweak it in Excel if needed.
-  - You can then paste fake rows freely when asking for help.
-- **LLMs only know what gets printed**:
-  - A coding agent doesn't keep a live R session in its head. A dataset loaded on your computer is invisible to the model until something prints it, for example "show me the first five rows."
-  - This is why tidy, informative printed messages are so useful to these tools.
-  - It is also why AI-written code often contains checks that print or stop with a clear message.
+### 2. Course structure and the course website
 
-### 3. R, the tidyverse and packages
+*00:04:41–00:07:05*
 
-- **R**: a free, open-source programming language developed by statisticians for data work. It is widely used in public health, epidemiology, medicine and pharma, where the main alternative is SAS. Many users are switching from SAS because R is free.
-  - R is easier to install than Python. There is essentially one way to install R, but many ways to install Python, which makes Python harder to troubleshoot. Python is covered later in the course.
-- **Posit**: the company formerly called RStudio.
-- **Hadley Wickham and the tidyverse**: around 2012 Hadley Wickham started what became the **tidyverse**. This is a collection of R packages designed to make data-analysis code easier and more consistent to write. If you program in R, you are almost certainly using some code he wrote.
-- **Package**: an add-on collection of functions that someone has written and shared.
-  - Packages mean you don't copy-paste the same code into five files.
-  - A fix made in one place applies everywhere the package is used.
-- **`library()`**: the R command that loads a package, as in `library(tidyverse)`.
-  - Other languages have the same idea: `import` in Python and JavaScript, `include` in C++.
-  - Library calls usually sit at the top of a script, one call per package.
-- **Why load things at all?** Even languages with everything "built in" make you load what you need. That way the language starts up quickly instead of loading everything every time.
-- **Function**: a named command that takes inputs. The inputs go inside parentheses, as in `library(tidyverse)`.
-- **Meta-package**: a package that loads other packages. `library(tidyverse)` attaches the core packages `dplyr`, `readr`, `forcats`, `stringr`, `ggplot2`, `tibble`, `lubridate`, `tidyr` and `purrr`.
-- **Masking / conflicts**:
-  - R already has functions called `filter()` and `lag()` in its built-in `stats` package. Loading the tidyverse loads `dplyr`, which has its own `filter()` and `lag()`.
-  - When two loaded packages share a function name, the one **loaded last takes precedence**. From then on, `filter()` means `dplyr::filter()`.
-  - The conflicts message is just telling you this happened.
-- **Red text is not always an error**: R prints some informational messages in red, and the ✖ marks in the conflicts message look alarming. Most red text does mean something went wrong, but not all of it. Read the message.
-- **Tidyverse vs base R when prompting AI**:
-  - **Base R** is R without add-on packages. The same task, such as subsetting a dataset, can look very different in base R.
-  - If an AI gives you notation you've never seen, re-prompt: *"please write this in tidyverse syntax."*
-  - Sometimes you may genuinely want base R, for example to avoid installing packages. You can ask for that too.
-- **`library(readr)` + `library(dplyr)` instead of `library(tidyverse)`**: AI-written code sometimes loads only the specific packages it needs, `readr` for reading files and `dplyr` for manipulating data. This is equivalent in spirit. Which one you get is partly random.
+- **No exam**: grading is built around a set of projects.
+- **Individual work first, then groups**: you first work alone to learn the mechanics. Then you form groups of three or four (students who don't pick a group are placed in one) and work on a milestone project for the rest of the course.
+- **Presenting matters**: the project is designed to show that a plot or summary table is not useful if you cannot present it.
+- **Materials live on the web, not Canvas**: almost everything is on the course textbook website. It is hosted on GitHub, publicly readable and built with the same tools you will learn, including Quarto, a system for turning code and text into websites and presentations.
+- **Optional extras**: later, Daniel will point to ways to publish your work on your own GitHub account. He will also point to his master's-course materials on building a personal website, a possible start to a professional portfolio.
 
-### 4. Files, folders and the working directory
+### 3. Week-zero setup, deadlines and the workspace
 
-- **Files and folders matter when coding.** You can find a file by searching or clicking, but code needs its exact location.
-  - Windows: the Downloads folder is under `C:\Users\<username>\Downloads`.
-  - Mac: it is under `/Users/<username>/Downloads`.
-- **Working directory**: the folder R treats as its starting point when you run code.
-  - Each assignment will live in a different folder, so the working directory changes with it.
-- **Path**: the address of a file, as a sequence of folders separated by `/`.
-  - Example: `examples/nhanes-equity/data/nhanes_equity_v6.csv` means "from the starting point, open `examples`, then `nhanes-equity`, then `data`, then the file."
-- **Relative path and the Google Maps analogy**: a path is like turn-by-turn directions without a final address. "Walk 500 m and turn left" ends somewhere different depending on whether you start at ESB or the Nest.
-  - **"File not found" when you can see the file** almost always means the working directory is not what you think. The file exists; the starting point of your address is wrong.
-- **`..` (two dots)**: "go up one folder," like a Back button. `../../examples/...` means go up two folders, then into `examples`.
-- **Capitalisation matters**: `data` and `Data` are different folders, although Macs are more forgiving about this. Forgetting one capital letter means the file won't be found.
-- **Avoid spaces and capitals in file and folder names**: use lowercase with underscores or dashes. Names may look less pretty, but they are far easier to type and load in code.
-- **Typos are the most common beginner error**: the instructor spells names out loud letter by letter while typing. When something "doesn't exist," first check that you typed it correctly.
+*00:07:05–00:13:00*
 
-### 5. Data file formats
+- **Week-zero tasks**: complete the week-zero assignment, which includes surveys on Canvas. Most importantly, create a GitHub.com account if you don't already have one.
+- **GitHub Student Pack**: instructions are on the website and Canvas. The pack gives students free credits for tools that normally cost money, and the course relies on them. GitHub will be used heavily in about two weeks, and possibly touched on next week.
+- **Assignment schedule**: Daniel added a new page, *Assignment Schedule*, near the top of the textbook. It brings every assignment and milestone into one table. Canvas shows the due dates, but every date is also in the textbook. Group work does not start for about a month; the slow step is getting through the Git chapter.
+- **Deadlines and grading**: class meets Tuesdays. Assignments are due **Mondays at 4 p.m.** Not every assignment is graded. Only your best four of six individual assignments count, so one missed assignment is simply dropped.
+- **The health data science workspace**: all the work happens in a GitHub repository (a project folder stored on GitHub), so nothing needs installing on your computer. You *fork* the repository (make your own copy of it), click **Code**, then **Codespaces**, then create a codespace on `main`. You will upload your datasets there.
+- **If the Student Pack fails**: by a show of hands, most students had a GitHub account, but not all had the education pack working. Post on the Canvas message board or message Daniel. An old, expired application may be the cause.
 
-- **CSV (comma-separated values)**: a plain-text file where each line is a row and commas separate the columns.
-  - The first line usually holds the column names, for example `Cycle,BMI,Weight,...`.
-  - **Pros:** very portable. Any computer can open it in a text editor, spreadsheet programs open it, and GitHub displays it as a table.
-  - **Cons:** it can be slow to load with millions of rows.
-- **TSV (tab-separated values)**: like CSV but uses a tab character between columns. This helps when the data itself contains commas. A tab looks like a wide space but is a different character from a space.
-- **Fixed-width files**: each column occupies fixed character positions, for example positions 1–5 are the ID and 6–20 the name. They are common in SAS datasets and machine-generated output.
-- **Excel files (`.xlsx`)**: avoid them for analysis.
-  - You need special software to open them.
-  - In code you must specify both the file and the sheet name. One CSV per sheet is easier.
-  - **Colour formatting** (e.g. red or green cells) is lost when data is loaded into code. That is lost information.
-  - **Stray one-off calculations** typed beside the data become part of a row when loaded. They contaminate the dataset with odd numbers and missing values.
-  - Excel is still fine for entering or viewing data. It's also fine to mix tools while learning, doing one step in R and the rest in Excel. The R part will grow over time.
-- **RDS (`.rds`)**: R's own format. It saves any R object exactly as R holds it in memory.
-  - **Pros:** it loads faster, and it can store things that aren't tables. For example, you can save a fitted linear regression model so someone else can use it without refitting it.
-  - **Cons:** it looks like gibberish in a text editor and is only really readable in R, so it's harder to share or view online.
+### 4. Protecting data when you work with AI
 
-### 6. Loading and inspecting data in R
+*00:13:00–00:15:43*
 
-- **`read_csv()`**: the tidyverse function (from `readr`) that reads a CSV file into R as a dataset.
-  - Base R has a similar `read.csv()`. The tidyverse used an underscore to avoid overwriting the existing function.
-- **Arguments (parameters)**: extra inputs that change how a function behaves. They are separated by commas.
-  - `show_col_types = FALSE` turns off the column-type message `read_csv()` normally prints. `FALSE` means "off."
-- **Variable**: a name that stores a value so you can reuse it and keep lines short. Short lines are easier to read, the same way books aren't printed extremely wide.
-  - When R sees a variable name, it substitutes the stored value. `read_csv(nhanes_path)` behaves exactly as if you had typed the path string there.
-  - Typing a variable's name on its own prints its value.
-- **Assignment `<-`**: the "arrow," typed as a less-than sign followed by a dash. It means "take everything on the right and save it into the name on the left."
-  - When you assign, nothing is printed. When you run the same code without assigning, R prints the result.
-  - `=` also works for assignment. The `<-` form is the R convention and worth getting used to reading.
-- **Tibble**: the tidyverse's version of a data table. When printed, it shows its dimensions (`105,626 × 18`), the column types under each name, and the first 10 rows.
-- **`glimpse()`**: shows the number of rows and columns, then one line per column with the column's name, its data type, and its first few values. It is especially useful in Codespaces, which has no built-in spreadsheet viewer.
-- **`dim()`**: short for *dimension*. It gives two numbers, the number of rows and the number of columns.
-  - Knowing what an abbreviated name stands for (dim = dimension, not "make dimmer") makes functions much easier to remember.
-- **`summary()`**: gives per-column summary statistics.
-  - For number columns: minimum, quartiles, median, mean, maximum, and the count of `NA`s.
-  - For character columns: `Length`, `N.unique` (number of distinct values), `N.blank` (empty strings), and `Min.nchar`/`Max.nchar` (shortest and longest value in characters).
-  - "N" is jargon for a count.
+- **Current datasets are public**: if you accidentally paste a row into a model, nothing bad should happen, because these rows are not personal patient information.
+- **Real jobs are different**: in a hospital your dataset may hold individual patient identifiers. A single row can represent a real person.
+- **What to give the model instead**: describe your data, for example "my variable is called this, and here are some example values".
+- **Generate fake data**: ask the AI to "generate a fake example dataset with these columns". It does not need to match your real distributions; it just lets you run code. You can tweak it in Excel. Then you *can* paste rows from the fake data when asking for help.
 
-### 7. Data types and missing values
+> [!WARNING]
+>
+> Don't put an actual row of data into an AI model. In real health work a row can represent a real person.
 
-- **Column data type**: every value within a column is expected to have the same type. Different columns in the same row can have different types.
-  - **`chr` (character)**: text. The values appear in quotes in `glimpse()` output, e.g. `"1999-2000"`.
-  - **`dbl` (double)**: a number with a decimal part (a floating-point number). By default R stores most numbers this way.
-  - **integer**: a whole-number type. It takes slightly less memory, which can matter when a very large dataset barely fits on your computer.
-- **Check the types against what you expect.** If BMI shows as `chr` instead of `dbl`, something non-numeric is hiding in that column. For example, someone may have typed the word "missing" instead of leaving the cell blank.
-  - A single non-number forces the entire column to become character.
-  - There are settings that say "treat as numbers, mark non-numbers as missing." Only use them if that text genuinely means missing and not something else.
-- **`NA`**: R's value for *missing*.
-  - Empty cells in a CSV (or empty `""`) are read in as `NA` by default.
-  - `NA` is **not** the same as `""`, an empty character string. `NA` means "no information"; `""` is a text value that happens to be empty, and it might mean something else in your data.
-- **Missing-value codes in health surveys**:
-  - Survey data (NHANES includes interviews) needs to distinguish *why* something is missing. A blank is ambiguous: was the question not applicable, never asked, or refused?
-  - Codebooks therefore use codes such as **99**, **98** and **88**, e.g. 99 = missing, 98 = refused.
-  - A BMI of 99 makes no sense. Seeing it is your cue to check the **codebook**, the documentation describing each variable and its codes.
-  - Deciding what to do with these codes is your job as the researcher. They can also cause unexpected column types.
+### 5. What the course expects, and why R
 
-### 8. Reading AI-style "defensive" code: vectors, indexing, filters and conditionals
+*00:16:00–00:18:42*
 
-- **Vector**: an ordered collection in which every item has the same data type. `candidate_paths` is a *character vector*. You can think of it as a list, but R also has a separate "list" object that can hold mixed types.
-  - Each column of a dataset is a vector, which is why people say "that column" and "that vector" interchangeably. The term comes from maths and statistics.
-- **`c()`**: combines values into a vector.
-- **Square brackets `[ ]`**: pull items out of a container.
-  - **By position**: `candidate_paths[1]` is the first item and `candidate_paths[2]` the second. Asking for a position that doesn't exist, `candidate_paths[3]`, returns `NA` in R; some other languages throw an error instead.
-  - **By true/false values**: give a TRUE/FALSE value for each item, and the items marked `TRUE` are kept. This is the idea behind filtering data, for example "age over 18" produces TRUE/FALSE for each person.
-  - Even a one-item vector is still a container, so you still take out item `[1]`. The instructor's analogy: if there is one person on the bus and you want the person, you still call person one off the bus rather than asking for the bus.
-- **`file.exists()`**: checks whether each path in a vector exists, returning `TRUE` or `FALSE` for each.
-- **Mask / filtering criterion**: any expression that returns TRUE/FALSE, such as `file.exists(candidate_paths)`, can be used inside `[ ]` to keep only the matching items. The same principle powers much more complicated filters, e.g. picking out only the files for years starting with "201".
-- **Nested code is read inside-out**:
-  - `candidate_paths[file.exists(candidate_paths)][1]` first checks which paths exist, then keeps the existing ones, then takes the first. Taking the first guarantees exactly one path, since `read_csv()` loads one file at a time.
-  - You can put this whole expression directly inside `read_csv()`, because it evaluates to a path string.
-- **`is.na()`**: checks whether a value is `NA`. If none of the candidate paths exist, `nhanes_path` ends up `NA`.
-- **`stop()`**: deliberately throws an error with your own message.
-- **`if (condition) { ... }`**: a *conditional statement*. The code inside the curly braces runs only if the condition is `TRUE`; if it is `FALSE`, R skips the block. `if (FALSE) {stop("hello")}` does nothing.
-- **Why LLMs write this code**: an agent doesn't know your folder structure, so it writes code to check. A clear custom error such as "Could not find examples/nhanes-equity/data/nhanes_equity_v6.csv" tells both you and the model exactly what failed and where to fix it. Writing checks like this is a good habit for you too. Still, read AI code critically and understand *why* each check is there.
+- **Comfort first**: for the first weeks, and most of the course, the goal is to be comfortable looking at code. Code will be broken down almost word by word and connected to what happens on your computer. Typing from scratch may come later.
+- **Picking a dataset today**: in the second half of class you browse data portals and pick a health dataset to use for the rest of the course. You may change it, but you will have invested effort in learning it. In group work you can still learn from classmates' datasets.
+- **Programming language**: the course uses R. The textbook also has a section on Python for data science.
+- **Reading other languages**: in real work you will meet several languages. Daniel reads JavaScript he couldn't write from scratch, because enough carries over. That is the level of reading the course aims for.
 
-### 9. The NHANES dataset
+### 6. Lecture recordings and AI-generated summaries
 
-- **NHANES**: a cross-sectional national survey run by the US Centers for Disease Control and Prevention (CDC). It measures the health and nutritional status of the population.
-  - It uses sampling methods so that a smaller sample can support conclusions about the larger population.
-  - It is often used as a baseline or reference dataset, for example when adjusting for background differences before comparing groups.
-- **Individual-level vs aggregate data**:
-  - In the course extract each row is one person; this is *micro-level* or individual-level data.
-  - Other health datasets are *aggregate*, e.g. summarised by census region.
-- **The course file**: `examples/nhanes-equity/data/nhanes_equity_v6.csv` has 105,626 rows and 18 columns:
-  - `Cycle`, `BMI`, `Weight`, `Height`, `Waist`, `WeightMEC`, `Strata`, `PSU`, `Gender`, `Race`, `Education`, `Marital`, `Age`, `PIR`, `EducationClean`, `MaritalClean`, `IncomeGroup`, `WHtR`.
-  - `Cycle` holds survey cycles such as `"1999-2000"`; `summary()` shows 11 distinct cycles.
-  - The lecture did not explain every column. Note that there is both a `Weight` and a `WeightMEC` column. Check the codebook before assuming which one is a survey weight.
-- **Who is covered**: NHANES samples the **civilian, non-institutionalised** US population. It has no information on military personnel living on bases or on incarcerated people, so you cannot use it to make claims about those groups. You'd need a different survey.
-- **Original NHANES files** can have hundreds of columns, because they come from long interviews that are then recoded. Your research question needs only a subset of them.
+*00:18:42–00:24:17*
 
-### 10. Provenance, versions and reproducibility
+- **Lectures are voice-recorded**: the recording is transcribed and an AI model summarises it into notes like these. Students in his other course use the headings as a self-check of what they understood.
+- **Talking to Daniel at breaks**: during breaks the recorder is put away, but your voice may still be picked up. If you don't want to be recorded, wait until the end of class or tell him. He will repeat audience questions so they reach the transcript.
+- **Transcripts and summaries on GitHub**: summaries may appear about a day late (expected on Wednesday) because Daniel teaches from 8 a.m. to 5:30 p.m.
+- **A class-built prompt**: once Git and collaboration are covered (about a month away), the class can suggest changes to the summary prompt. Daniel will then re-run all the summaries. The goal is a prompt you could reuse for other technical courses.
 
-- **Document the provenance of your dataset**, meaning where it came from, even if you just clicked a download link. Record both the **source** and the **local path**.
-  - **`download.file()`**: an R function that downloads a file from a URL. Using it in code documents the source automatically. Some sources require a login, which complicates this.
-  - Alternatively, paste the source URL into a separate text file or into a **code comment**, a line beginning with `#` that R ignores.
-- **Record the version and download date**:
-  - Data publishers find mistakes and recode variables, then re-release the data, even within the same survey wave. "Wave one" alone can refer to several versions.
-  - Summary statistics calculated in January may not match those calculated in March.
-  - Your code keeps the *steps* the same. You also need to track the *inputs*, via the date, a version tag, or a renamed file.
+### 7. R, the tidyverse, and loading packages with `library()`
 
-### 11. Survey weights, limitations and generalisability
+*00:24:17–00:32:30*
 
-- **⚠️ Survey weights are not optional.**
-  - Surveys typically include a weight column. The weights are calculated using census data so that under-sampled groups are scaled up and over-sampled groups scaled down, putting everyone on par with the population.
-  - For example, a random sample will capture few members of a small minority group. Weighting corrects for this.
-  - **If you analyse survey data without its weights, the averages, models and claims you make about the population will not be accurate.**
-- **Weights can change over time**: census data are updated (the US has 10-year, 1-year and 5-year census products), which is another reason datasets get new versions.
-- **Know who was sampled**, and **don't overclaim**.
-  - The instructor's example: about 68% of one DCI 100 section owned iPhones. That is safe to state for that section. It is shakier for all sections, and increasingly unjustifiable for UBC, Vancouver, BC, Canada or the world.
-  - Report findings for the population your data actually covers. They can still serve as a reference for other groups if you say so clearly.
-- **Sampling biases to watch for**:
-  - **Rare diseases**: a general-population survey won't generalise. Look for a dataset that specifically targets those patients.
-  - **Stigmatised or fearful groups** may be under-represented. For example, immigrants may not answer the door to someone in a uniform conducting a survey.
-  - **Collection method**: polls done by landline will skew old, because few people have landlines now.
-- **Free and public does not mean good.** Every dataset has problems. It's your responsibility to find and state its limitations. That is far better than someone else showing your overclaim is invalid.
-- **Citations**: keep track of sources so you can cite them properly. Automating bibliographies with code comes later in the course.
+- **R**: a free, open-source programming language built by statisticians for data work. It is widely used in public health, epidemiology, medicine and pharma, and people are moving to it from SAS (paid software). The textbook has optional appendix chapters on installing R yourself.
+- **R vs Python installs**: R has essentially one way to install it. Python has many, which makes it harder to teach. Python will still be covered later.
+- **Posit conference**: Posit (formerly RStudio) runs a conference, live-streamed on the fourth floor of the building on Wednesday, 2026-09-16, roughly 7 a.m. to 2–3 p.m. Students may drop in to hear industry talks or just to work.
+- **The tidyverse**: a collection of R packages started around 2012 by Hadley Wickham. It makes data-analysis code easier and more consistent to write.
+- **`library(tidyverse)`**: means "load up that collection of tools". Every language has an equivalent line near the top: `import` in Python and JavaScript, `#include` in C++. Scripts often start with several `library()` calls.
+- **Functions and arguments**: `library` is a *function*, a named command. Its inputs (arguments) go inside parentheses.
+- **Why load at all**: some packages, like the tidyverse, aren't installed by default. Even built-in tools load on demand so the language starts quickly. Packages also let you share code: if a function is fixed in one place, everyone who loads it gets the fix, instead of copies scattered across five files.
 
-### 12. Licensing
+### 8. Files, folders and the working directory
 
-- **Publicly available ≠ free to use for any purpose.** Licences set the terms of use.
-  - A **non-commercial (NC)** licence means you may not use the data commercially, e.g. inside an insurance company, without paying for a commercial licence. Ignoring this can get a company sued.
-  - **No licence doesn't mean fair game.** In a workplace you'd be "rolling the dice."
-- For a university course this is generally fine. The instructor, however, had to confirm that every dataset in his published (commercial) textbook allowed commercial use, and he replaced the ones that didn't.
+*00:32:30–00:37:15*
 
-### 13. Communicating results
+- **Folders matter in code**: many people now find files by search and never think about folder structure. Code, however, needs the exact location of a file.
+- **Full locations**: on Windows, Downloads is under `C:\Users\<username>\Downloads`. On a Mac it is `/Users/<username>/Downloads`.
+- **Working directory**: the folder R considers its starting point. Every relative path is read from there. Different assignments live in different folders, so their working directories differ too.
+- **"File not found" when you can see the file**: this usually means the starting point is wrong, not that the file is missing.
+- **Google Maps analogy**: directions like "walk 500 m, turn left" take you to different places depending on whether you start at ESB or the Nest. A path is a set of turns from the working directory.
+- **The class example**: Daniel's starting point is the textbook folder (`HDSx`). From there the path goes into `examples`, then `nhanes-equity`, then `data`, ending at `nhanes_equity_v6.csv`.
 
-- **Raw output is not a result.** A `summary()` table is fine for exploratory work or for answering a teammate's quick question, e.g. "mean BMI is 25.65." It does **not** belong in a report as-is.
-  - A reader can't tell what to look at or what question it answers.
-- **Code that runs and is correct still isn't enough**: you must convey the result to people outside the room. If your audience can't make sense of the numbers, the technical work was wasted. This is why the milestone project ends with a report and presentation.
-- **Start from a research question**: pick variables by reading the codebook with your question in mind. In academic work, also check which variables other papers on the same question have used. Feeding a model everything doesn't mean you know what the output means.
+### 9. Data file formats: CSV, TSV and fixed-width
 
-### 14. The data card activity
+*00:37:15–00:42:28*
 
-- For the week 1 assignment, browse the data portals listed at the bottom of the course textbook. Choose one health dataset to work with for the rest of the course. You can switch later, but you'll have invested time learning it.
-  - You can still learn from classmates working on other datasets.
-- Fill in a copy of the **data card** template covering:
-  - the dataset name;
-  - where it comes from and how you accessed it;
-  - its licence;
-  - geography and time period;
-  - its columns;
-  - what research or health question it could answer.
-- The template avoids spaces in names and puts values in quotes. It aims for a middle ground that is readable by both humans and computers.
-- It is the starting point for later individual assignments and the milestone. Later weeks generalise today's code to load *your* dataset and filter it to the columns relevant to your question.
+- **CSV (comma-separated values)**: a plain-text file in which commas separate the columns. It is very portable: any computer can open it without special software, and GitHub even shows CSVs as tables.
+- **Downside of CSVs**: they can be large and slow to load when they have millions of rows.
+- **Excel files are less portable**: you need software that reads `.xlsx`.
+- **TSV (tab-separated values)**: the tab character (the key left of Q, which looks like a wide space but is a distinct character) separates columns. It is useful when the data itself contains commas.
+- **Fixed-width files**: columns are defined by character position, for example positions 1–5 are the ID and 6–20 are the name. They are common in SAS-era and machine-generated health data.
+- **Going up a folder**: `..` means "go one folder back" from the starting point. So `../../examples/...` goes up two folders and then down into `examples`.
+
+### 10. Reading a CSV with `read_csv()`
+
+*00:42:28–00:45:48*
+
+- **`read_csv()` vs `read.csv()`**: base R has a built-in `read.csv()`. The tidyverse provides `read_csv()` (with an underscore) so it doesn't overwrite the built-in. Both read a CSV file into a dataset.
+- **Path**: the address of a file. `read_csv()` takes a path as its first input.
+- **Variables**: instead of typing the long path inline, the code stores it in a variable (`nhanes_path`). That way you can reuse it and keep lines short. R looks up the variable and substitutes its value.
+- **Arguments separated by commas**: extra arguments tweak how a function behaves. `show_col_types = FALSE` turns off the column-type message that `read_csv()` prints by default; `FALSE` means "off".
+
+### 11. Looking at a CSV by hand, and why to stop using Excel for analysis
+
+*00:45:48–00:51:30*
+
+- **Opening the file in a text editor**: the first line holds the column names separated by commas (`Cycle`, `BMI`, `Weight`, ...). The next line holds values such as `1999-2000` and `14.9`. Long rows wrap on screen.
+- **Opening it in a spreadsheet**: the spreadsheet splits each line at the commas into columns A, B, and so on. You don't need an `.xlsx` file to view data in a spreadsheet.
+- **Excel sheets complicate code**: reading an Excel file means naming both the file and the sheet. One CSV per sheet is flatter and easier to find.
+- **Formatting is lost**: colour-coding (green for good, red for bad) doesn't survive loading the data into code.
+- **Stray calculations contaminate data**: a quick `=` formula off to the side becomes part of a row when the file is loaded. You end up with mystery numbers and missing values.
+- **Excel still has a place**: it is fine for entering and viewing data, but analysis migrates into code. The class then took a break, resuming at 00:58:47.
+
+> [!WARNING]
+>
+> One-off calculations typed beside your data in a spreadsheet get loaded as part of the dataset and contaminate it with stray numbers and missing values.
+
+### 12. Running `library(tidyverse)` live: typos, red text and conflicts
+
+*00:58:47–01:08:37*
+
+- **The console**: Daniel ran the code in an R console on his own machine, which looks similar to what you'll see in VS Code in Codespaces.
+- **Typos are the most common error**: `library(tidytidy)` gave `there is no package called 'tidytidy'`. When something "doesn't exist", first check your spelling. Daniel spells things out letter by letter for this reason.
+- **Red text isn't always an error**: R prints some normal messages in red, including the tidyverse loading message with its ✖ symbols.
+- **Meta-package**: the tidyverse is a package that loads sub-packages (`dplyr`, `readr`, `ggplot2`, `tidyr`, ...). The message lists them.
+- **Conflicts (masking)**: base R's `stats` package already has `filter()` and `lag()`. `dplyr` defines functions with the same names. The package loaded last takes precedence, so `filter()` now means `dplyr::filter()`.
+- **Prompting for tidyverse style**: models sometimes answer in base R syntax, which looks unfamiliar. Re-prompt with "please write this in tidyverse syntax". You may also see `library(readr)` and `library(dplyr)` instead of `library(tidyverse)`. That is the same family of tools, loaded piece by piece. Which version you get is random variation in the model's output.
+- **Models only know what is printed**: a coding agent does not keep a live R session in its head. It learns about your data only by running code that prints something (for example, the first five rows). Informative messages like the conflicts list help it.
+
+> [!WARNING]
+>
+> Not all red text means something is wrong. R prints some routine messages in red. Read the message before panicking.
+
+### 13. Assignment and printing the data
+
+*01:08:37–01:12:46*
+
+- **Simplifying the path**: Daniel set `nhanes_path` directly to `"examples/nhanes-equity/data/nhanes_equity_v6.csv"` to get a first load working.
+- **Substitution**: typing a variable name prints its value. Using `nhanes_path` inside `read_csv()` is exactly like typing the string there.
+- **Assignment with `<-`**: means "take the value on the right and save it under the name on the left". Calling `read_csv()` without assigning prints the data; assigning it stores it silently. `=` also works for assignment.
+- **The printed dataset**: printing `nhanes_spine` shows a *tibble* (the tidyverse's table) with 105,626 rows and 18 columns, including `Cycle`, `BMI`, `Weight` and `Height`. Some IDEs offer a clickable spreadsheet view; Codespaces doesn't, which is why the next command is useful.
+
+### 14. `glimpse()` and data types
+
+*01:12:46–01:18:32*
+
+- **`glimpse()`**: prints the number of rows and columns, then one line per column showing its name, its type, and its first values.
+- **`<chr>` (character)**: text, such as `Cycle` values like `"1999-2000"`. Character values appear in quotes.
+- **`<dbl>` (double)**: a number with a decimal component, such as `BMI`. R stores most numbers as doubles by default. An *integer* type also exists and uses slightly less memory, which can matter for very large datasets.
+- **A column has one type**: rows mix types, but every value within a column shares a type.
+- **Type check as a red flag**: if a column you expect to be numeric shows `<chr>`, somewhere a value isn't a number. A typical cause is someone typing "missing" instead of leaving the cell blank, which turns the whole column into text. Settings exist to treat non-numbers as missing, but sometimes the text means something, so think first.
+- A student asked about the `NA` values here (see Questions).
+
+> [!WARNING]
+>
+> If a column that should be numbers shows up as `<chr>` in `glimpse()`, something in that column is not a number. Find it before you analyse.
+
+### 15. File and folder names for coding
+
+*01:18:32–01:20:53*
+
+- **Typing paths is unforgiving**: once you type paths instead of clicking, capital letters and spaces become a burden.
+- **Case matters**: `examples` and `Examples` are different folders, and `data` is not `Data`. Macs are lenient about this, but other systems are not.
+- **Avoid spaces**: coders use all-lowercase names with dashes or underscores, as in `nhanes_equity_v6.csv`.
+- **Recap of loading**: find the file, write its path from the working directory, and pass that path to a function that reads it.
+
+### 16. `dim()`, function names, and `NA`
+
+*01:20:53–01:23:50*
+
+- **`dim()`**: `dim(nhanes_spine)` returns two numbers, rows then columns. It is short for *dimension*, from the mathematical dimensions of a matrix.
+- **Learn why a name was chosen**: knowing "dim = dimension" (not dimming a light) makes code easier to recognise next time. Don't rely only on the LLM for this.
+- **`glimpse()`**: as in "take a quick peek" at rows, columns, names, types and examples.
+- **`NA` is missing**: R reads empty CSV cells as `NA`. `NA` ("this value is missing") is different from `""` (a text value with nothing in it). The two can mean different things in your data.
+
+### 17. Missing-value codes and the NHANES dataset
+
+*01:23:50–01:28:06*
+
+- **Why surveys use missing codes**: in interview-based surveys a blank is ambiguous. Did the question not apply, did the interviewer not ask, or did the person refuse? Surveys use numeric codes instead.
+- **Typical codes**: 99, 98, 88. For example, 99 = missing and 98 = refused. A BMI of 99 makes no sense, which is a cue to check the **codebook** (the document defining each variable and code).
+- **Your call as researcher**: you might recode all of these to `NA`, or keep the reasons if *why* data are missing matters to your study. Codes like these can also cause unexpected column types.
+- **NHANES**: a cross-sectional national survey run by the US CDC on the population's health and nutrition. It uses complex sampling so a smaller sample supports conclusions about the whole population. It is often used as a baseline or reference dataset.
+- **Individual vs aggregate data**: the class dataset is individual-level (one row per person). Other health data are aggregated, for example to census regions. The class then had a five-minute movement break led by a visiting volunteer (about 01:28–01:34).
+
+### 18. AI-style path finding: `file.exists()`, vectors and subsetting
+
+*01:34:24–01:46:38*
+
+- **Defensive code from AI**: the textbook's loading code checks several *candidate paths* with `file.exists()`. LLMs write code like this because they can't see your folders and must test where files are.
+- **Vectors**: `candidate_paths` is a *character vector*, a list-like container in which every item has the same type. (R also has true lists, which can mix types.) A data column is also a vector, which is why "column" and "vector" are often used interchangeably.
+- **Square-bracket subsetting by position**: `candidate_paths[1]` gives the first item and `[2]` the second. `[3]` gave `NA` rather than an error, which surprised Daniel too.
+- **`file.exists()`**: returned `TRUE FALSE`. The first path exists from the textbook folder; the `../../` one does not.
+- **Logical masks**: putting a vector of `TRUE`/`FALSE` inside square brackets keeps only the `TRUE` items. This is the same idea behind filtering data, for example "age over 18".
+- **Taking `[1]` anyway**: even a one-item result is still a container. Adding `[1]` guarantees a single path, because `read_csv()` reads one file. In the bus analogy, you call person one off the bus rather than taking the whole bus.
+- **Computed inputs**: you can put the whole expression inside `read_csv()`. Code can compute which file to load, for example choosing only files from the 2010s, which is hard to do in a spreadsheet.
+- **Mixing tools is fine**: Daniel once did one pivot step in R and everything else in Excel. Over time the R part grows.
+
+### 19. Conditional checks with `if` and `stop()`
+
+*01:46:38–01:50:50*
+
+- **`is.na(nhanes_path)`**: asks whether the path search came back empty (`NA`). Here it returned `FALSE`.
+- **`stop()`**: deliberately raises an error with your own message. `stop("i have stopped")` prints `Error: ! i have stopped`.
+- **`if (...) { ... }`**: a *conditional statement*. The code in the curly braces runs only when the check is `TRUE`; otherwise it is skipped. `if (FALSE) {stop("hello")}` does nothing.
+- **Why LLMs write checks**: a custom message like "Could not find examples/nhanes-equity/data/nhanes_equity_v6.csv" tells the model (and you) exactly where something failed. That is far clearer than a generic "file not found". Writing such checks is a good habit for you too.
+- **But understand them**: Daniel sees student code full of checks the student can't explain. Using AI doesn't excuse not knowing why code is there.
+
+### 20. Provenance, versions, and RDS files
+
+*01:50:50–01:56:55*
+
+- **Provenance**: record where your data came from (its source URL), not just where it sits on your machine (its local path).
+- **`download.file()`**: given a URL, it downloads the file, and the code itself documents the source. Some sources need a login, so you can also record the source in a text file or a code comment starting with `#`.
+- **Versions and dates**: publishers fix mistakes and recode variables, so "wave one" may exist in several versions. Record the download date or version tag. Summary statistics from January may differ in March, and you need to know why.
+- **RDS files (`.rds`)**: R's binary format for saving any R object. They load faster but aren't readable in a text editor and only open in R.
+- **Uses of RDS**: they can store non-table objects, such as a fitted linear regression model with its coefficients, so someone can make predictions without refitting.
+
+### 21. Survey weights, sampling and the limits of your data
+
+*01:56:55–02:05:16*
+
+- **Know how the data were collected**: this tells you whether your numbers represent the population.
+- **Survey weights**: surveys include weight columns (in this dataset, `WeightMEC`), calibrated against census data. Small groups are under-sampled by chance, and weights scale responses up or down so the results represent the population.
+- **Census updates**: census and survey revisions are another reason datasets get re-versioned.
+- **Who NHANES covers**: civilian, non-institutionalised US residents. It has no military-base residents and no incarcerated people, so it supports no claims about them.
+- **Generalisation**: in his introductory data science course, Daniel asks students about iPhone ownership (around 68%). That figure might describe the class, but becomes less defensible for all of UBC, Vancouver, Canada or the world. Report the limits rather than overclaim.
+- **Sampling biases**: rare diseases need targeted datasets. Stigmatised groups may not answer the door, for example immigrants when someone in a law-enforcement uniform knocks. Landline phone polls skew old.
+- **Finding limitations is your job**: free and public does not mean good. It is better to name a limitation yourself than to have someone else show your claim is invalid.
+
+> [!WARNING]
+>
+> If you analyse survey data such as NHANES without its survey weights, your model won't predict properly and your claims about the population won't be accurate.
+
+> [!WARNING]
+>
+> Don't overclaim. A dataset only supports conclusions about the population it actually sampled. NHANES says nothing about incarcerated or military populations.
+
+### 22. `summary()` and communicating results
+
+*02:05:16–02:10:30*
+
+- **`summary(nhanes_spine)`**: summarises every column. For character columns it shows `Length`, `N.unique` (count of unique values; `Cycle` has 11), `N.blank`, `Min.nchar`/`Max.nchar` (all `Cycle` values are 9 characters) and `NAs`. For numeric columns it shows the minimum, quartiles, median, mean, maximum and `NAs`.
+- **Reading it**: mean BMI is 25.65 and the median 24.90. The maximum BMI of 130.21 is "really terrifying". It may be real, or it may be a data-entry error worth checking.
+- **Exploratory only**: output like this is fine when you're working alone or quickly answering a group-mate. It is not a result.
+- **Convey the finding**: code that runs and is correct is not enough. The course ends in a report and a presentation, which must answer a question in a way people outside the room understand.
+
+> [!WARNING]
+>
+> Do not report your results as raw code output like `summary()`. If your audience can't make sense of your numbers, you've wasted your time.
+
+### 23. The activity card: choosing and documenting a dataset
+
+*02:10:30–02:17:40*
+
+- **The exercise**: the textbook lists health data sources at the bottom. For one dataset, fill in an activity card with its name, source, access route, licence, geography, time coverage and variables.
+- **Licences**: free to download does not mean free to use. Many datasets forbid commercial use (an "NC" licence), and work inside an insurance company counts as commercial. No licence does not mean fair game either. Classroom use is fine. Daniel had to verify commercial-use rights for every dataset in his own published textbook.
+- **Choosing variables**: datasets can have hundreds of columns (some come from interviews lasting around four hours). Start from a research question, use the codebook to pick relevant variables, and in academic work check which variables published papers on the question used. Feeding everything to a machine-learning model doesn't tell you what the output means.
+- **Card format**: no spaces in variable names and values in quotes. The format balances being readable by computers with being readable by people.
+- **This week's assignment**: submit the activity (data) card through the Week 1 module on Canvas (paste the contents or upload the file). The class had about 30 minutes to start it, with Daniel and the TA answering questions.
+
+> [!WARNING]
+>
+> A dataset with no licence is not automatically fair game. Outside a classroom, using it is rolling the dice.
 
 ## Code from class
-
-### The textbook's reference code
-
-This is the full block from the textbook that the lecture then took apart line by line:
-
-```r
-library(tidyverse)                                   # load the tidyverse collection of packages
-
-candidate_paths <- c(                                # places the file might be, relative to the working directory
-  "examples/nhanes-equity/data/nhanes_equity_v6.csv",
-  "../../examples/nhanes-equity/data/nhanes_equity_v6.csv"
-)
-nhanes_path <- candidate_paths[file.exists(candidate_paths)][1]   # first path that actually exists
-if (is.na(nhanes_path)) {                            # no path existed -> stop with a clear message
-  stop("Could not find examples/nhanes-equity/data/nhanes_equity_v6.csv")
-}
-nhanes_spine <- read_csv(nhanes_path, show_col_types = FALSE)     # read the CSV, without the column-type message
-```
 
 ### Loading the tidyverse
 
 ```r
-library(tidyverse)
+library(tidyverse)   # load the tidyverse collection of packages
+library(tidytidy)    # typo, so this errors (see What went wrong live)
 ```
 
-The output is red and has ✖ marks, but it is not an error:
+The loading message, including the conflicts section Daniel explained:
 
 ```
-── Attaching core tidyverse packages ─────────────────────────── tidyverse 2.0.0 ──
-✔ dplyr     1.2.1     ✔ readr     2.2.0
-✔ forcats   1.0.1     ✔ stringr   1.6.0
-✔ ggplot2   4.0.3     ✔ tibble    3.3.1
-✔ lubridate 1.9.5     ✔ tidyr     1.3.2
-✔ purrr     1.2.2     
-── Conflicts ───────────────────────────────────────────── tidyverse_conflicts() ──
+── Conflicts ───────────────────────────────────────── tidyverse_conflicts() ──
 ✖ dplyr::filter() masks stats::filter()
 ✖ dplyr::lag()    masks stats::lag()
 ```
 
-The Conflicts section means that from now on `filter()` and `lag()` refer to the `dplyr` versions, because the last package loaded wins.
-
-### Reading the NHANES file with a simple path
-
-The instructor simplified the reference code to a single known path first:
-
-```r
-nhanes_path <- "examples/nhanes-equity/data/nhanes_equity_v6.csv"   # store the path in a variable
-nhanes_spine <- read_csv(nhanes_path, show_col_types = FALSE)       # assign: nothing is printed
-nhanes_path                                                         # typing a name prints its value
-
-read_csv("examples/nhanes-equity/data/nhanes_equity_v6.csv", show_col_types = FALSE)  # same thing with the path typed in; not assigned, so it prints
-nhanes_spine = read_csv(nhanes_path, show_col_types = FALSE)        # `=` also works for assignment
-```
-
-These paths are relative to the working directory, which in the demo was the course textbook's project folder.
-
-### Looking at the data
-
-```r
-nhanes_spine          # print the tibble
-glimpse(nhanes_spine) # compact view: rows, columns, type and first values of each column
-```
-
-`glimpse()` output, trimmed:
-
-```
-Rows: 105,626
-Columns: 18
-$ Cycle          <chr> "1999-2000", "1999-2000", "1999-2000", "1999-2000", "1999-2000", "1999…
-$ BMI            <dbl> 14.90, 24.90, 17.63, NA, 29.10, 22.56, 29.39, 15.51, 18.48, 30.94, 22.…
-$ Weight         <dbl> 12.5, 75.4, 32.9, 13.3, 92.5, 59.2, 78.0, 40.7, 45.5, 111.8, 65.0, 99.…
-...
-$ Education      <chr> NA, "College Grad", NA, NA, "College Grad", NA, "HS or Less", NA, NA, …
-$ Age            <dbl> 2, 77, 10, 1, 49, 19, 59, 13, 11, 43, 15, 37, 70, 81, 38, 85, 2, 1, 0,…
-```
-
-`chr` columns show values in quotes, `dbl` columns are numbers, and `NA` marks a missing value.
-
-### Breaking down the path-checking code
+### The textbook's loading code (shown first, then taken apart)
 
 ```r
 candidate_paths <- c(
   "examples/nhanes-equity/data/nhanes_equity_v6.csv",
-  "../../examples/nhanes-equity/data/nhanes_equity_v6.csv"   # `..` = go up one folder
+  "../../examples/nhanes-equity/data/nhanes_equity_v6.csv"   # two folders up
 )
-candidate_paths                                   # a character vector of two paths
-candidate_paths[1]                                # first item
-candidate_paths[2]                                # second item
-candidate_paths[3]                                # doesn't exist -> NA (no error in R)
-file.exists(candidate_paths)                      # TRUE FALSE: a check for each path
-candidate_paths[file.exists(candidate_paths)]     # keep only the paths marked TRUE
-candidate_paths[file.exists(candidate_paths)][1]  # guarantee exactly one path
-read_csv(candidate_paths[file.exists(candidate_paths)][1])   # the whole expression can go straight into read_csv()
+nhanes_path <- candidate_paths[file.exists(candidate_paths)][1]   # first path that exists
+if (is.na(nhanes_path)) {
+  stop("Could not find examples/nhanes-equity/data/nhanes_equity_v6.csv")
+}
+nhanes_spine <- read_csv(nhanes_path, show_col_types = FALSE)
+```
+
+### Loading the NHANES data the simple way
+
+```r
+nhanes_path <- "examples/nhanes-equity/data/nhanes_equity_v6.csv"   # path from the working directory
+nhanes_spine <- read_csv(nhanes_path, show_col_types = FALSE)       # load and save, prints nothing
+nhanes_path                                                         # print the variable's value
+read_csv("examples/nhanes-equity/data/nhanes_equity_v6.csv", show_col_types = FALSE)  # no assignment, so it prints
+nhanes_spine = read_csv(nhanes_path, show_col_types = FALSE)        # = works as assignment too
+nhanes_spine                                                        # print the tibble
+glimpse(nhanes_spine)                                               # rows, columns, types, first values
+```
+
+What `glimpse()` printed (trimmed):
+
+```
+Rows: 105,626
+Columns: 18
+$ Cycle          <chr> "1999-2000", "1999-2000", "1999-2000", "1999-2000", ...
+$ BMI            <dbl> 14.90, 24.90, 17.63, NA, 29.10, 22.56, 29.39, ...
+$ WeightMEC      <dbl> 10982.899, 28325.385, 46192.257, 10251.260, ...
+$ Gender         <chr> "Female", "Male", "Female", "Male", "Male", ...
+```
+
+Daniel also mentioned `dim(nhanes_spine)`, which returns the number of rows and columns.
+
+### Taking apart the candidate-path search
+
+```r
+candidate_paths                                 # a character vector of two paths
+candidate_paths[1]                              # first item
+candidate_paths[2]                              # second item
+candidate_paths[3]                              # no third item, returns NA
+file.exists(candidate_paths)                    # TRUE FALSE
+candidate_paths[file.exists(candidate_paths)]   # keep only the TRUE items (a logical mask)
+candidate_paths[file.exists(candidate_paths)][1]
+read_csv(candidate_paths[file.exists(candidate_paths)][1])   # a computed path works as input
 nhanes_path <- candidate_paths[file.exists(candidate_paths)][1]
 nhanes_path
 ```
 
-The key output:
-
-```
-> candidate_paths[3]
-[1] NA
-> file.exists(candidate_paths)
-[1]  TRUE FALSE
-```
-
-Calling `read_csv()` here *without* `show_col_types = FALSE` shows the message that argument normally hides:
+Without `show_col_types = FALSE`, `read_csv()` prints its column specification. This shows the same types `glimpse()` reports:
 
 ```
 Rows: 105626 Columns: 18
-── Column specification ─────────────────────────────────────────────
+── Column specification ─────────────────────────────────────
 Delimiter: ","
 chr  (8): Cycle, Gender, Race, Education, Marital, EducationClean, MaritalClean, IncomeGroup
 dbl (10): BMI, Weight, Height, Waist, WeightMEC, Strata, PSU, Age, PIR, WHtR
-
-ℹ Use `spec()` to retrieve the full column specification for this data.
-ℹ Specify the column types or set `show_col_types = FALSE` to quiet this message.
 ```
 
-### Conditionals and custom errors
+### Conditional errors with `if` and `stop()`
 
 ```r
-stop("i have stopped")          # stop() always throws an error with your message
+stop("i have stopped")      # stop() always raises your own error message
 stop("Could not find examples/nhanes-equity/data/nhanes_equity_v6.csv")
-
-is.na(nhanes_path)              # FALSE: a path was found
-if (is.na(nhanes_path)) {       # condition is FALSE, so the block is skipped and nothing prints
+is.na(nhanes_path)          # FALSE, because a path was found
+if (is.na(nhanes_path)) {   # condition FALSE, so the block is skipped
   stop("Could not find examples/nhanes-equity/data/nhanes_equity_v6.csv")
 }
-if (FALSE) {stop("hello")}      # same idea: a FALSE condition means the code inside never runs
+if (FALSE) {stop("hello")}  # never runs
 ```
 
-```
-> stop("i have stopped")
-Error:
-! i have stopped
-```
-
-### Summary statistics
+### Summarising the dataset
 
 ```r
-summary(nhanes_spine)   # per-column summaries: fine for exploring, not for a report
+summary(nhanes_spine)   # per-column summary: exploratory only
 ```
-
-Excerpt:
 
 ```
        Cycle             BMI       
  Length   :105626   Min.   :  7.99 
- N.unique :    11   1st Qu.: 19.88 
- N.blank  :     0   Median : 24.90 
- Min.nchar:     9   Mean   : 25.65 
- Max.nchar:     9   3rd Qu.: 30.00 
-                    Max.   :130.21 
-                    NAs    :9356   
+ N.unique :    11   Median : 24.90 
+ N.blank  :     0   Mean   : 25.65 
+ Min.nchar:     9   Max.   :130.21 
+ Max.nchar:     9   NAs    :9356   
 ```
-
-The maximum BMI of 130.21 is alarming. It could be real, or it could be a data-entry error, so it is worth investigating rather than trusting. `BMI` also has 9,356 missing values.
 
 ### What went wrong live
 
-- **Misspelled package name**: `library(tidytidy)` failed with
-  ```
-  Error in `library()`:
-  ! there is no package called ‘tidytidy’
-  ```
-  The package does exist; the name was mistyped. `library(tidyverse)` is correct. When R says something doesn't exist, check the spelling first.
-- **Typo in `TRUE`**: `if (TURE) {stop("hello")}` failed with
-  ```
-  Error:
-  ! object 'TURE' not found
-  ```
-  R read `TURE` as the name of a variable, which doesn't exist. The intended code was `if (TRUE) {stop("hello")}`, which would run `stop()` and print the error "hello". The log does not show the corrected line being run.
-- **Out-of-range index**: `candidate_paths[3]` asked for a third item in a two-item vector. It returned `NA` instead of an error, which can silently hide mistakes.
-- **Forgetting `show_col_types = FALSE`**: calling `read_csv()` without it printed the full column-specification message. This isn't an error, just extra output that the argument suppresses.
+- **Misspelled package name**: `library(tidytidy)` gave `Error in library(): there is no package called 'tidytidy'`. The package is `tidyverse`. Check spelling first whenever R says something doesn't exist.
+- **Indexing past the end**: `candidate_paths[3]` returned `NA` instead of an error, because the vector has only two items. R doesn't stop you here, so an unexpected `NA` can be a sign of a bad index.
+- **Typo in `TRUE`**: `if (TURE) {stop("hello")}` failed with `object 'TURE' not found`. R read the misspelling as the name of a variable that doesn't exist. The log shows no re-run; spelled correctly as `TRUE`, the condition holds and `stop("hello")` would raise its error.
 
 ## Questions
 
-- **Q:** A student asked, while looking at the `glimpse()` output, whether the red `NA` marks a missing value.
-  **A:** Yes. `NA` is R's way of saying a value is missing. Empty cells in a CSV are read in as `NA`, and `NA` is different from an empty text string `""`. Health surveys often use numeric codes (e.g. 99 or 98) instead, so check the codebook.
+- **Q:** A student asked whether the `NA` shown in the data is how missing values appear.
+  **A:** Yes. `NA` is R's way of saying a value is missing. R reads empty CSV cells as `NA`, and `NA` is different from an empty text value `""`. Daniel noted that survey data often also use numeric codes like 99 or 98 for different kinds of missingness, so check the codebook.
 
 ## Assignments
 
-- [ ] Complete the week 0 tasks, including the surveys in Canvas.
-- [ ] Create a GitHub.com account if you don't already have one.
-- [ ] Apply for the GitHub Student Pack. If it doesn't activate, post on the Canvas message board.
-- [ ] Week 1 assignment: pick a health dataset from the data portals listed in the course textbook, read its documentation, and fill in the data card, including a possible research question. Submit it in Canvas by copying in the contents or uploading the file. Due Monday, 2026-09-21, at 4 pm.
+- [ ] Complete the week-zero tasks: the Canvas surveys, a GitHub.com account, and the GitHub Student Pack application. Report problems on the Canvas message board.
+- [ ] Week 1: pick a health dataset from the textbook's list of data sources and submit your activity (data) card in the Week 1 Canvas module. Assignments are due Mondays at 4 p.m., so Monday, 2026-09-21. Confirm on the Assignment Schedule page of the [course textbook](https://ehsanx.github.io/HDSx/).
+
+## Textbook
+
+- [HDSx: Health Data Science: AI and Knowledge Translation](https://ehsanx.github.io/HDSx/): the syllabus and new Assignment Schedule page, the NHANES loading code walked through in class, and the list of data sources for the activity card.
 
 ---
 
-- prompt: prompt-notes.md @ uncommitted
-- prompt-hash: 368fbd6dc3ac
+- prompt: prompt-notes.md @ 47ff9ea
+- prompt-hash: d3f96f95a529
 - model: claude-opus-5-5 (requested: opus)
 - backend: claude
 - inputs: transcript-plaud.md, history.R, R-console.txt
-- generated: 2026-09-24
+- generated: 2026-12-02

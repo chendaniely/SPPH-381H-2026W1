@@ -1,218 +1,337 @@
-# Version Control with Git: Commits, .gitignore, Branches and Pull Requests
+# Version Control with Git, Branches and Pull Requests, and Setting Up Group Projects
+
+Date: 2026-10-06
 
 Instructor: Daniel Chen
 
 ## Summary
 
-This session revisited Git, the version control system students had already been using to save and submit homework, and explained what is happening behind the buttons in GitHub Codespaces. It opened with the familiar "final_v2_final_DC.docx" problem and showed how Git replaces file renaming with **commits**, which are snapshots you choose to take. The instructor separated saving a file, staging it, committing it and syncing it. Only the last two put your work on GitHub, and grading is based on what is on GitHub before the due date. Using a Week 4 example Quarto file built around the NHANES equity data, he showed how small commits produce small **diffs** that you can review, how to roll back with *Discard Changes*, and how to read a `filter()` → `group_by()` → `summarize()` pipeline. That pipeline came with a warning about leftover groupings.
+This session stepped back from data analysis to look more closely at Git, the version control system students have been using all term to submit homework through GitHub. The instructor started with the "final_v2_FINAL_DC.docx" problem that Git is designed to solve. He then explained what really happens when you click the buttons in GitHub Codespaces. The **+** button stages files, the commit button takes a snapshot, and the sync button pushes that snapshot up to GitHub. He stressed that saving a file with Ctrl+S is not the same as committing it. Since grading looks at what is on GitHub before the deadline, work that was saved but never committed and synced is invisible to the graders.
 
-The second part covered keeping a repository clean with a `.gitignore` file. Generated outputs such as PDFs, HTML files and figures can usually be ignored because the code can always regenerate them, and ignoring them avoids conflicts between teammates. This led into collaboration. **Branches** let each person work in a "parallel universe" without breaking anyone else's code. **Pull requests** are the place where a human reviews changes, especially AI-generated ones, before they are merged into `main`, the branch that gets graded. The instructor also showed how the Copilot agent can summarise uncommitted changes by running Git commands, and he flagged which commands to be wary of approving.
+He showed these ideas with a week 4 example Quarto file taken from the textbook, which runs `summarise()` on the NHANES equity data and later uses `group_by()`. The demonstration showed how to read a *diff* (the red and green view of what changed). It showed why small, frequent commits make code easier to review and easier to roll back with "Discard Changes". It also covered why a `group_by()` should normally be followed by `.groups = "drop"` or `ungroup()`. He then introduced the `.gitignore` file. This file stops Git tracking generated outputs such as PDFs, HTML files and figures. He explained ignore patterns (`*`, `!`, `**`) and showed how a project's `data/` and `output/` folders make ignoring easier.
 
-The class ended with group formation for the course project. Students joined groups on Canvas. One "group leader" per group created the team repository with **Use this template**, not Fork, and added teammates, the instructor and the TA as collaborators. Every member then had to be able to open the shared repository as a Codespace. From now on, students work in a shared repository rather than only on their individual forks.
+The second half prepared students for group work. Students learned *branching*: working in a parallel line of commits so that unfinished work does not break `main`. They practised creating a branch, committing a change to `README`, and publishing the branch. The instructor then walked through a *pull request*: creating it against the correct base repository, reviewing your own diff, writing a description, taking review comments, pushing fixes to the same branch, and merging into `main`. He also showed the Copilot agent summarising repository changes by running `git status` and `git diff`, and suggested marking AI-written commits with a robot emoji.
+
+Class ended with students forming groups of up to four in Canvas. The listed group leader created the group repository from the HDSx project template with **Use this template** (not Fork) and added teammates, the instructor and the TA as collaborators.
+
+## Key takeaways
+
+- Saving a file is not committing it: you must stage (**+**), write a message, commit, and sync before your work exists on GitHub, where it is graded.
+- Commit small, working pieces of work often, because small diffs are easier to review, easier to explain with an AI, and easier to roll back with "Discard Changes".
+- When code uses `group_by()`, check that the groups are removed afterwards (`.groups = "drop"` or `ungroup()`), or later calculations will silently run per group.
+- Use a `.gitignore` file to stop Git tracking files your code can regenerate (PDFs, HTML, figures, output data), and check it first when a file you changed "doesn't show up".
+- Do each task on its own branch, and merge it into `main` through a pull request only when the code runs from top to bottom.
+- When opening a pull request, make sure the base repository is your own or your group's, never the teaching team's template.
+- For the group project, one group leader clicks **Use this template** (not Fork) and adds teammates, the instructor and the TA as collaborators; everyone else must accept the email invitation.
 
 ## Knowledge Points
 
-### 1. Why version control exists
+### 1. Session overview and this week's logistics
 
-- **The "final document" problem**: without version control, people track versions by renaming files, for example `final`, `final2`, `final_18_DC`, or by emailing zip files around. This gets worse with multiple files and multiple collaborators.
-- **Version control system**: software that records the history of a project so you can see who changed what, when, and go back to earlier versions.
-- **Git**: the version control system used in this course and, by the instructor's estimate, in about 98% of workplaces that version-control their code. It was designed for code, but it works for any files.
-  - It works best with **plain-text files**, such as `.qmd` Quarto documents, because Git can show line-by-line differences.
-  - Word documents partly work, because they are really a special zip file underneath.
-  - PDFs and images do not give useful differences.
-- **GitHub**: a website that stores Git repositories online. Students already have accounts from earlier homework.
-  - **Repository (repo)**: a project folder tracked by Git.
-  - You can create **private** repositories, visible only to people you choose, for free. Historically Bitbucket was used for free private repos and GitHub for public ones. GitHub now allows unlimited private repos too.
-- **Using it beyond this course**: you can keep one private repo per UBC course as a backup of all your coursework.
-  - The instructor believes the cap is roughly 2 GB per repository, so don't store movies or very large files there.
-  - Taking notes in plain-text `.qmd` files works well with this approach.
+*00:01:50–00:04:04*
 
-### 2. The commit cycle: save ≠ commit ≠ on GitHub
+- **Today's focus**: version control with Git. Students have already used Git all term: committing homework, pushing it to their GitHub repository, and submitting the URL for grading.
+- **Group formation this week**: students can form their own groups in Canvas. Anyone left over will be assigned to a group by the instructor.
+- **Two tasks due next week**: a Git practice assignment and the first group project setup.
+- **Group setup differs from homework setup**: for homework, students forked a repository and opened it as a codespace. For the group project you click **Use this template** instead of **Fork**. Only one person per group does this and then adds everyone else.
 
-- **Saving (Ctrl/Cmd + S)**: writes the file to disk only. It does **not** create a snapshot, and it does **not** put anything on GitHub.
-  - A common homework problem: "my files don't show up at the submitted URL" because they were saved but not committed and synced.
-- **Commit**: a snapshot of the whole project that you deliberately tell Git to make. Each commit has a message describing what changed.
-- **Stage / add**: clicking the **+** button in the Source Control panel runs Git's `add` command. It moves the file into the **staging area** (shown as *Staged Changes*), which is the set of files that will go into the next commit.
-  - The big **+** stages everything. The individual **+** buttons stage single files.
-  - You can **unstage** a file you added by mistake.
-- **Commit message**: typed in the box above the Commit button. Writing one is required. Make it meaningful, for example "summarize missing values", not "blah" or "making changes".
-- **Push / pull / sync**:
-  - **Push** sends your commits from your computer to GitHub.
-  - **Pull** brings commits from GitHub down to your computer.
-  - The **Sync Changes** button does both. When you work alone, it is effectively a push.
-  - In GitHub Codespaces this is partly automatic because your work environment already lives on GitHub. On a laptop for another course, you would click push and pull yourself.
-  - Outside this class, avoid editing files directly on the GitHub website and also locally. Things can get out of sync and you'll have to pull.
-- **Status letters in the Source Control panel**:
-  - **M (modified)**: a file Git was already tracking has changed.
-  - **Untracked**: a brand-new file Git has never recorded, for example a freshly rendered PDF.
-- **Branch indicator in the status bar**: the bottom-left of the editor shows the current branch, such as `main`, plus counts of commits not yet pushed. If `main` and `origin/main` point to different commits in the history view, your local work is not yet on GitHub.
-  - **origin**: the copy of the repository on GitHub.
-- **How grading works**: graders look at the commits on GitHub and use the version from just before the due date. To check your work is there, open your repository on GitHub, refresh the page, and confirm your changes appear.
-  - ⚠️ If it isn't committed **and** synced, it is as if you never did it.
+### 2. Why version control: the "final_final" problem
 
-### 3. Good commit habits, diffs and going back in time
+*00:04:04–00:06:59*
 
-- **Commit small, commit often**: whenever you finish a bite-sized task and the code works, commit it. For example, once a dataset is cleaned to a reasonable point, commit.
-  - This isn't graded, but it forces you to break problems into small pieces.
-  - There is almost nothing wrong with "too many" commits.
-  - Doing the whole analysis in one giant commit makes bugs very hard to track down.
-- **Diff (difference)**: the view of exactly what changed since the last commit. You open it by clicking a changed file in Source Control.
-  - **Green** lines were added. **Red** lines were removed.
-  - Changing a line appears as deleting the old line and adding a new one.
-  - Small diffs are much easier to review, whether the code was written by you or by an AI.
-- **Discard Changes**: right-click a changed file to reset it to the last commit. This is the quickest way back to a working state when new code, typed by you or by an LLM, breaks something.
-  - In the demo, changing a single `1` to a `2` in the path-picking code broke data loading. The diff made the culprit obvious.
-  - Possible causes of a break like this: an accidental keystroke, or an AI assuming the wrong working directory.
-- **⚠️ "It still runs" can be misleading**: after the breaking change, the code appeared fine until R was restarted, because the dataset was still loaded in memory. Restart R to confirm code really works from scratch.
-- **History**: because every commit is a full snapshot, you can click an old commit, for example "changes week 3", and view files exactly as they were. This lets you recover deleted code or see how a file evolved.
-  - Git moves the "final_v3" naming into commit messages, so there is only ever one copy of each file.
-- **Debugging with history**: look at recent commits' diffs and ask whether a change touches what's broken. If not, step back to earlier commits until you find where the bug came in.
+- **Version control**: a system that keeps track of the versions of your files over time, so you don't have to do it by hand.
+- **The problem it solves**: people track versions in file names, such as "final", "final 2", "final_18" with initials added. This gets worse when you pass files to collaborators and need to know who changed what, and when.
+- **Multiple files make it worse**: whole projects end up passed around as zip files named with the same messy convention.
+- **Git isn't only for code**: it was designed for shared code bases, but any file can be version controlled. That includes Quarto `.qmd` files (a mix of text and code), the HTML or PDF files they render to, and images.
 
-### 4. Reading the Week 4 example code
+### 3. Using Git and GitHub beyond this course
 
-- **Spotting code that won't run**: the example code was pasted into a `.qmd` file **outside a code chunk**. It was missing the opening and closing triple backticks and the `{r}` engine label, so Quarto treated it as text.
-  - Visual cue: real code chunks have a shaded background. When the colour disappears, something is wrong.
-  - Copilot, which can see the open file, correctly diagnosed the problem when asked "why is it not working?"
-- **Candidate paths pattern**: the code built a **character vector** of two possible file locations with `c()`. It then kept only the one where `file.exists()` returned `TRUE`, and pulled out that single path.
-  - One path was relative to the project root (`examples/nhanes-equity/...`). The other started with `../`, which assumes you are running from inside a homework subfolder.
-  - **`..`** means "one folder up". From the project root, going up one folder leaves the project entirely, so that candidate doesn't exist there.
-  - Always know where the start of your project is, and where the document thinks it is.
-- **Defensive checks written by LLMs**: AI assistants often add checks like this, for example "could not find file X", so that an error points to its exact cause instead of a vague failure inside `read_csv()`.
-  - Without the check, a failure could mean the file is missing, isn't really a CSV, or got incompatible arguments.
-  - You don't have to write these yourself, but they make debugging much faster, so consider prompting for them.
-- **Summary statistic**: something that takes many numbers and returns one, such as a count, mean or median.
-- **`summarize()`**: computes summary statistics and returns them as a data frame. The first version gave one row: number of rows and number of missing values for two columns, using the counting-missing-values trick from the previous week.
-- **`filter()`**: keeps only the rows that meet conditions. Here it kept rows with non-missing BMI, non-missing income group, and age greater than 20 and less than 80.
-- **`group_by()`**: tells the next calculation to happen separately for each value of a variable. Grouping by income group turned one row of results into **three rows**, one per income group, with n and mean BMI.
-- **How to read a pipeline**: start with the data frame. Then read the verbs in order: `filter` (fewer rows), `group_by` (a calculation is coming, per group), `summarize` (what's calculated). Then read each verb's arguments.
-- **`.groups = "drop"` and `ungroup()`**: both remove the grouping after a grouped calculation.
-  - ⚠️ **Common mistake**: if a data frame stays grouped, later calculations, even fifty lines further down, are silently done per group when you wanted one overall number.
-  - A grouped tibble prints a `Groups:` line, for example showing the income-group variable with 3 groups. If you don't need grouping, that line should not be there.
-  - Whenever you see `group_by()`, expect a matching ungroup step. Newer versions of `summarize()` may drop groups for you, but since AI is writing much of your code, **it's on you to check**.
+*00:06:59–00:12:36*
 
-### 5. Keeping the repository clean with `.gitignore`
+- **A repository per course**: you can keep a private GitHub repository for each of your UBC courses as a backup of your coursework. The instructor showed one of his own old course repositories.
+- **Private vs public repositories**: historically Bitbucket offered free private repositories and GitHub offered free public ones. GitHub now allows essentially unlimited private repositories, so most people use it.
+- **Size limit**: the instructor believes the cap is about 2 GB per repository, so don't store movies or very large files there.
+- **Plain text notes**: taking notes in plain text files such as `.qmd` makes them easy to save and read on GitHub.
+- **History**: committing regularly lets you look at, or fully restore, earlier versions of a file, for example something you deleted by accident.
 
-- **`.gitignore`**: a special file, usually at the top (root) of the project. It lists files or **patterns** that Git should not track.
-  - It starts with a dot, so it is a **hidden file**. Normal file browsers hide it, but coding editors show it.
-- **What to ignore**: anything your code can regenerate, such as rendered HTML or PDF files, figures and derived datasets. The code is the important thing.
-  - In this class you may want to keep the HTML or PDF output. For the group project, while you are actively working on the report, generated outputs are good candidates to ignore.
-  - Very large files, such as a 1 GB lecture video, should be ignored and stored elsewhere, for example in Dropbox.
-  - If you see files in the staging view and don't know what they are, that's a strong sign they should be ignored.
-- **Conflict**: what happens when two people edit the same file at the same time. Conflicts in text files can be fixed by editing. Conflicts in a PDF can't really be fixed; you just delete and regenerate it. Ignoring outputs avoids this.
-- **Why bother**: otherwise you must remember every time not to stage those files. The convenient "stage all" button will happily add them. Aim for a repo where "add everything" is always safe.
-- **Pattern syntax shown in class**:
-  - `file*.pdf`: `*` matches any characters, so `file1.pdf`, `file2.pdf` and so on are ignored. After saving `.gitignore`, those files disappeared from Source Control.
-  - ⚠️ Loose patterns can ignore **too much**. A pattern matching "pdf" anywhere in a name would catch unrelated files.
-  - `!file1.pdf`: a leading `!` ("bang") **un-ignores** a specific file that a broader pattern caught.
-  - You can also **force-add** an ignored file with Git, though the instructor wasn't sure there's a web-interface button for it.
-- **Paths in `.gitignore` are relative** to where the `.gitignore` file sits, usually the project root. This is the same idea as relative paths when loading data.
-  - Whole folders can be ignored.
-  - `**` matches any subfolder depth. That's why the template ignores `.quarto` both at the root and in nested folders.
-- **Project structure tip**: the template has fixed folders such as `data` and an output folder. If generated datasets and figures go into a dedicated output folder, you can ignore the whole folder instead of individual files.
-  - This also guards against stale figures. If an output file is missing, it's a hint to re-run the code that makes it.
-- **Troubleshooting "my file doesn't show up in Git"**:
+### 4. Commits, staging, and why "save" is not "commit"
+
+*00:12:36–00:17:50*
+
+- **Commit**: a snapshot of your project that you have to tell Git to make. It is not the same as pressing Ctrl+S.
+- **Staging area**: clicking the **+** next to a file (or the "stage all" **+**) runs `git add` behind the scenes. This places the file in the staging area, where files are "getting ready" to be saved. In Codespaces these files appear under **Staged Changes**.
+- **Commit message**: the text you type before clicking **Commit**. It becomes part of the running log of the project's history.
+- **Checking your work is on GitHub**: open your repository on the GitHub website and refresh. Your latest commit should appear there.
+- **How grading works**: graders look at the commits on GitHub and take the version from before the due date.
+
+> [!WARNING]
+>
+> Saving a file does not create a commit. If you only save, your files may not appear when you submit the repository URL, and the graders will not see that work. Stage, commit and sync.
+
+### 5. Push, pull, and syncing with GitHub
+
+*00:17:50–00:23:50*
+
+- **Remote**: the copy of the repository on GitHub, as opposed to the copy you are working in.
+- **Push / pull**: push sends your local commits up to GitHub; pull brings changes from GitHub down to your copy. On your own laptop you would do this explicitly.
+- **In Codespaces**: your work already lives on GitHub, so much of this happens behind the scenes. The **Sync Changes** button pushes (and pulls) for you.
+- **Mapping buttons to Git**: **+** = add (stage), message + **Commit** = make the snapshot, **Sync** = push to GitHub.
+- **Collaboration needs pulling**: when teammates push their work, you have to pull it into your own environment. Group projects will give you practice at this.
+- **Git in the real world**: if a workplace uses version control for code, there is roughly a 98% chance it is Git.
+
+> [!WARNING]
+>
+> If you work on your own laptop and sync with GitHub, the instructor highly recommended not editing files directly on the GitHub website. Doing so means you have to pull, and your copies can get out of sync.
+
+### 6. The week 4 example file: spotting code that won't run, and defensive path-checking
+
+*00:23:50–00:32:09*
+
+- **Demo file**: the instructor created a week 4 example `.qmd` file at the top of the project and pasted in code from the textbook.
+- **Why pasted code didn't run**: the code was pasted as plain text. It was not inside an R code chunk, which needs three backticks and the `r` engine. The Copilot assistant, which could see the file, found the problem when asked.
+- **Visual cues**: in a Quarto document, code chunks have a background colour. When that colour is missing, something is wrong. Learn to notice cues like this when you paste code from an AI.
+- **Candidate paths**: the code built a character vector with `c()` holding two possible locations of the NHANES equity dataset. One was relative to the project root (`examples/nhanes-equity/...`). The other started with `../`, meaning one folder up, which is the right path when working from a homework folder.
+- **Choosing the path that exists**: the code checked which candidate file actually exists (with `file.exists()`), kept that one, and pulled out the single remaining path.
+- **Defensive checks**: LLMs often generate checks like this. A clear "this file doesn't exist" message is much easier to debug than a vague error from a reading function. The instructor now prompts for such checks more often.
+- **Know where your project starts**: relative paths are resolved from where the document thinks it is located.
+
+### 7. `summarise()` and the commit-small habit
+
+*00:32:09–00:37:26*
+
+- **Summary statistic**: a calculation that takes many numbers and returns one, such as a count, mean or median.
+- **`summarise()`**: a function that calculates the summary statistics you ask for and returns them as a data frame. The example counted rows and counted missing values in two columns, using the trick from last week.
+- **First commit**: the instructor staged the file and committed it with a short message about week 4 and summarising.
+- **The habit**: after each small, bite-sized task, commit it. Commits are not graded, but the habit makes you break problems into smaller pieces.
+- **Small changes are easier to review**: a 100-line analysis handed over all at once takes far longer to review than a series of small changes.
+- **Don't forget to sync**: grading uses GitHub, so click **Sync** after committing.
+
+### 8. Reading a diff, `group_by()`, and dropping groups
+
+*00:37:26–00:46:54*
+
+- **Replacing the code**: the instructor replaced the code with a version that adds `filter()` and `group_by()`. The output went from one row of summary statistics to three rows, one per income group.
+- **Diff**: Git's view of the changes since the last commit (written "diff" in documentation). Green lines were added and red lines were removed. A changed line appears as one line deleted and a new one added.
+- **Reviewing the diff**: whether you or an AI wrote the code, the diff is where you check what actually changed.
+- **Reading a pipeline step by step**:
+  - `filter()` keeps rows that meet conditions. Here that meant BMI and income group not missing, and age greater than 20 and less than 80.
+  - `group_by()` signals that later calculations happen once per group.
+  - `summarise()` gives the calculations, here `n` and mean BMI.
+- **`.groups = "drop"`**: returns an ordinary, ungrouped data frame after `summarise()`. Piping into `ungroup()` does the same thing.
+- **The "Groups:" line**: printing a grouped data frame shows a line telling you it is grouped, for example by income group with 3 groups. If you don't need grouping, you should not see this line.
+
+> [!WARNING]
+>
+> If a `group_by()` is never undone, a `summarise()` 50 lines later will silently calculate per group when you wanted the whole column. Whenever you see `group_by()` in code, especially AI-written code you didn't type yourself, check that it is followed by `.groups = "drop"` or `ungroup()`.
+
+### 9. Breaking code, discarding changes, and using history
+
+*00:46:54–00:54:05*
+
+- **Deliberate breakage**: the instructor changed a `1` to a `2` in the path-selection code. After restarting R, the dataset could no longer be found.
+- **Diffs locate the cause**: if you committed as soon as the code worked, the diff shows exactly what changed since then. The cause might be an accidental keystroke, or an AI that assumed a different working directory.
+- **Discard Changes**: right-click a changed file and choose **Discard Changes** to return it to the last commit.
+- **Commit messages replace file names**: Git moves the "final_1, final_2" labels into commit messages. Everyone works on one clearly named file, and the `main` branch represents the steady state of the analysis.
+- **Going back in time**: you can click an earlier commit (for example "changes from week 3") to see the files as they were, or recover code you deleted.
+- **More commits is rarely wrong**: an entire analysis in one giant commit makes it very hard to find which change broke things.
+
+### 10. Break and assignment due dates
+
+*00:54:05–00:59:22*
+
+- **Five-minute break** before moving on to ignore files and project management.
+- **Missing Canvas due date**: a student noticed a newly released assignment showed no due date on Canvas. The instructor said he needed to fix this because the assignment had just been released.
+- **Where to look**: follow the due date on the assignment page itself.
+- **Standing rule**: Canvas due dates are always the Monday before class at 4:00.
+
+### 11. The `.gitignore` file: not tracking generated outputs
+
+*00:59:22–01:09:49*
+
+- **Why not track rendered outputs**: HTML and PDF files can always be regenerated from the source `.qmd`. In group work they cause problems.
+- **Conflict**: what happens when two people edit the same file at the same time. A conflict in a text file can be fixed by hand. A conflict in a PDF can't, and you end up deleting and re-rendering it anyway.
+- **File status letters**: Codespaces marks tracked files that have changed with **M** (modified). Newly created files are untracked.
+- **The "stage all" temptation**: the stage-all button is convenient. Without ignore rules, you either remember every time which files to leave out, or you end up committing junk.
+- **`.gitignore`**: a special file, normally at the top of the repository, that lists files or patterns Git should not track. Its name begins with a dot, so it is a hidden file that normal file browsers don't show, but coding interfaces do.
+- **Patterns**:
+  - `*` matches any characters. `file*.pdf` ignored `file1.pdf`, `file2.pdf`, and so on, which then disappeared from the changes list.
+  - `!` ("bang") un-ignores a specific file, for example `!file1.pdf`.
+  - Files can also be force-added despite a matching ignore pattern.
+- **Patterns can over-match**: a loose pattern containing "pdf" may ignore any file with "pdf" in its name. Tighten the pattern if needed.
+- **Troubleshooting a missing file**:
   1. Did you actually save it?
-  2. Does a pattern in `.gitignore` match it?
-  3. If it's committed, did you sync it to GitHub?
-- Commit `.gitignore` changes with clear messages, for example "ignore file*.pdf". The history then explains why something isn't showing up.
+  2. If yes, open `.gitignore` and look for a pattern that matches it.
 
-### 6. Branches
+### 12. Ignoring folders, relative paths, and project structure
 
-- **Branch**: a separate line of commits, like a parallel universe of the project. Changes on your branch don't affect anyone else's work until you choose to combine them.
-  - **`main`**: the default branch. Every commit so far "carried" `main` forward.
-  - On a new branch, each commit carries **that** branch forward instead.
-  - Viewed alone, a branch is still just a straight sequence of commits, and you still add, commit and sync exactly as before.
-- **Why branches matter in groups**: tasks such as data cleaning and exploratory analysis, figures, and report text can proceed independently. People only coordinate at agreed times.
-  - Some tasks block others. Nobody can make figures until the data loads, so get the shared starting point done early.
-  - ⚠️ Keep **`main` always in a working state**. Half-finished work belongs on a branch so it doesn't break teammates' code.
-- **Creating a branch in Codespaces / VS Code**: click the branch name (`main`) in the bottom status bar, choose **Create new branch**, and type a name, for example `my_first_branch`.
-- **Publishing a branch**: the first sync shows **Publish Branch** and asks where to publish.
-  - Choose **origin**, the copy with *your* username or your team's name.
-  - ⚠️ **Don't** pick the one belonging to the teaching team; you don't have permission to change it.
-- **Switching branches**: click the branch name and pick another. The files in your editor actually change to that branch's version. Code added on a branch was absent on `main` and reappeared when switching back.
-- **Viewing branches on GitHub**: use the branch dropdown on the repository page. Teammates can view, or even check out and run, your in-progress branch without it touching `main`.
-- **Vocabulary helps with AI**: knowing terms like *branch*, *commit*, *diff* and *merge* lets you ask an LLM precise questions, for example "my teammate is on branch X, I'm on branch Y, how do we combine them?". Not on any test, but useful for debugging.
+*01:09:49–01:16:22*
 
-### 7. Pull requests: reviewing and merging
+- **Relative to the ignore file**: patterns are read relative to where `.gitignore` sits, which is the project root here. This is the same relative-path idea used when reading datasets.
+- **Folders**: you can ignore whole folders, but subfolders must be given with relative path notation. Simply moving a pattern did not work in the demo.
+- **`**`**: matches any subfolder. That is why the template ignores the `.quarto` folder twice, once at the root and once in any subfolder.
+- **What to ignore**: files you don't recognise in the staging list, and anything your code generates (figures, derived datasets). Tracking these risks them going out of date relative to the code.
+- **Project structure helps**: the template has a `data` folder and an `output` folder. Saving generated files into a dedicated output folder means you can ignore that one folder instead of individual files.
+- **Code is the most important thing**: running the code should always regenerate the outputs. A missing output is a hint to rerun earlier code.
+- **Outside class**: a large file such as a 1 GB lecture video can be ignored and stored elsewhere, for example in Dropbox.
 
-- **Pull request (PR)**: GitHub's interface for proposing that one branch be **merged** (combined) into another, usually into `main`. Bitbucket and GitLab call it a *merge request*.
-  - It is the final point where a **human reviews** the changes. That matters especially in this course, where much of the code is AI-generated or AI-assisted.
-- **Opening a PR**:
-  - Click **Compare & pull request**, the green banner that appears after pushing a branch.
-  - If the banner has gone, use the **Branches** page, click the **⋯** next to your branch, then **New pull request**.
-  - ⚠️ On repositories **forked** from the course, check the **base repository**. Switch it to the one with your name or your team's. Otherwise you'd be requesting changes to the original course template. Using **Use this template** for the group project avoids this step.
-- **Self-review before clicking Create**:
-  - Scroll down to the diff of every file in the branch.
-  - Remove files that don't belong, and add them to `.gitignore`.
-  - Discard accidental edits.
-  - Check that files you expected are actually there. If something's missing, was it unsaved, ignored, or not synced?
-- **Title and description**: give the PR a clear title and describe what changed. Simple bullet points like "cleaning dataset, dropping these rows" are fine for this class.
-- **One task per branch**: a branch should be one feature. At the very least, the code should run top to bottom when it's ready to share, even if the task isn't fully finished.
-  - Data cleaning "never ends", but it must run.
-  - ⚠️ Don't fix a teammate's typo in their section from your branch. Tell them instead, to avoid conflicts.
-- **Reviewing**: the PR has a **Conversation** tab and a **Files changed** tab.
-  - In *Files changed*, hover over a line to leave a comment or start a review. Comments also appear in the conversation thread.
-- **Updating a PR**: you don't need a new branch or a new PR. Make the change on the same branch, then add, commit and sync, and the PR updates automatically.
-  - Comments on code that has since changed are marked *outdated* and collapse.
-  - In the demo, a reviewer asked for the username in backticks, which is good practice for anything that must be copied exactly. A second commit was pushed and the PR went from 1 to 2 commits.
-- **Merging**: click **Merge pull request**, then **Confirm merge**. The changes now appear on `main`.
-  - You may delete the branch afterwards. In this class it's fine to leave it.
-  - The PRs list is under the **Pull requests** tab of the repo.
+### 13. Working in groups: why branches
 
-### 8. Using AI agents with Git
+*01:16:22–01:27:38*
 
-- **Ask the agent "what did I just change?"**: the Copilot agent asks permission to run Git commands. For example, it runs `git status` (short form) to see which files changed and `git diff` to see the changes. It then summarises them.
-  - Models **don't see anything until it's printed to the screen**, which is why they run these commands.
-  - ⚠️ Be wary of approving commands containing **`restore`** or **`reset`**. These may delete or discard your work.
-- **A fresh conversation for review**: after the AI writes code, start a new conversation and ask what just changed. This works best with small commits and focused branches.
-  - If you understand roughly what happened and the AI's summary agrees, that is a useful check.
-- ⚠️ **Walls of AI text get skimmed**: skimming is acceptable for throwaway experiments. It is not acceptable for a real analysis on a real dataset that will inform someone.
-- **Commit messages**: the AI can help condense many changes into one message.
-  - The instructor asks agents to start AI-written commit messages with a 🤖 or ✨ emoji. This marks commits mostly handled by the AI, which helps when hunting for where a problem came from.
-- **Hallucinated buttons**: when asking an AI which buttons to click, don't be surprised if it describes buttons that don't exist. Follow up and say so.
-- **Agent vs. web chat**: unlike ChatGPT or Claude in a browser, a coding agent can run commands in your actual codebase. Its answers can therefore be specific to your project.
+- **Linear history is enough alone**: everything so far is all you need for a solo project.
+- **Groups split tasks**: often one person must first load and clean the data so everyone has a common starting point.
+- **Branching**: working in a "parallel universe" of commits, so your changes don't affect teammates until you are ready.
+- **Why it matters**: each person (EDA, figures, report prose) can commit and push freely without constantly coordinating. Syncing happens at agreed times, for example every Monday.
+- **A branch is still a straight line**: in history view a branch is a linear sequence of commits; only its name differs. Before branching, everything was on `main`.
+- **Vocabulary for AI**: you won't be tested on this, but knowing the terms helps you describe problems to an LLM. For example: "my teammate is on branch X, I'm on branch Y, how do we combine our code?"
 
-### 9. Group project setup
+### 14. Creating a branch in Codespaces
 
-- **Forming groups**: in Canvas, go to **People** → **Group Project** tab and drag your name into a group.
-  - Groups are four people, with possibly two groups of three.
-  - Anyone unassigned, including absent students, is placed in a group by the instructor.
-- **Group leader**: Canvas lists one member per group as leader. Only this person creates the repository. Everyone else works on that one copy.
-  - ⚠️ Others could also create a copy, but must not submit it or confuse the group about which copy is real.
-- **Creating the team repo (leader only)**:
-  1. Open the project template repository linked on Canvas.
-  2. Click **Use this template** → *Create a new repository*. ⚠️ **Do not click Fork**, which is what you did for individual homework.
-  3. You don't need to include all branches.
-  4. Owner: the leader's GitHub username.
-  5. Name: ideally include the course name. You can rename it later after the dataset, the analysis or your team name.
-  6. Description can be blank. Visibility can be public or private.
-  7. Click **Create repository**.
-- **Adding people**: go to **Settings** → **Collaborators** → **Add people** and add every teammate, the instructor and the TA. This is required if the repo is private, so they can grade it.
-  - Teammates receive an email invitation and **must accept it**. You can't make changes otherwise.
-  - Each repo should end up listing five or six people.
-- **Final check**: every member should be able to click **Code** on the team repo and open it as a new Codespace. From then on, add, commit and sync happen in the shared, collaborative repository.
-- **Office hours**: after class, take the elevator to the third floor; the instructor sits right in front of the elevator.
+*01:27:38–01:31:05*
+
+- **Branch button**: the bottom bar shows the current branch, `main`, with indicators for commits not yet pushed.
+- **`main` vs `origin/main`**: in the history view, `main` is your local branch and `origin/main` is the version on GitHub. When they are not at the same commit, some of your work is not yet on GitHub and would not be graded if you submitted now.
+- **Creating a branch**: click the branch name and choose **Create new branch**. The instructor named his `my_first_branch`.
+- **What changes**: new commits now move the new branch forward instead of `main`.
+- **Movement break**: a five-minute stretching break followed (01:31:05–01:36:25).
+
+### 15. Committing on a branch and publishing it
+
+*01:36:25–01:45:08*
+
+- **You carry your branch with you**: you are always on some branch, and each commit moves that branch forward. Previously that was `main`; now it is `my_first_branch`.
+- **Same mechanics**: the instructor added back the original count-missing `summarise()` as a new chunk, reviewed the diff, and committed. After the commit, `main` and `origin/main` stayed behind while the new branch moved ahead.
+- **Publish Branch**: the first push of a new branch asks where to publish. Choose **origin**, the copy with your username (or later, your group's). Don't choose the teaching team's copy, which you can't edit.
+- **Viewing branches on GitHub**: the file on `main` lacked the change; switching the GitHub branch selector to `my_first_branch` showed it.
+- **Benefits**: unfinished work is still backed up on GitHub, and teammates can view or even run code on your branch without it affecting `main`.
+- **Keep `main` working**: `main` should always be in a state where the code runs; new features live on branches.
+- **Plain text is best for diffs**: Word files sometimes work because they are special zip files. PDFs essentially don't, which is one reason Git users move toward plain text tools.
+
+### 16. In-class exercise: a branch for your README
+
+*01:45:08–01:50:56*
+
+- **Task**: create a new branch (any name). At the top of `README`, add your name and GitHub username to the line "This is your working project for SPPH…". Commit on that branch and push the branch to GitHub.
+- **Switching branches**: clicking the branch name lets you toggle between branches. The file contents in the editor change to match.
+- **Start from `main`**: make sure you are on `main` before creating a new task branch.
+- **Branch first**: when assigned a track of work, create a branch first so half-finished code doesn't break teammates' work.
+- **Instructor's demo**: he created a branch for adding his name and edited `README`.
+
+### 17. Asking the Copilot agent to explain your changes
+
+*01:50:56–01:56:40*
+
+- **Prompt**: the instructor asked the agent something like "I just made a change to the repo, can you summarise?"
+- **What it ran**: it asked permission to run Git commands. `git status` reproduces what the Source Control panel shows. `git diff` shows the red and green changes. The model can only "see" what is printed to the screen.
+- **Result**: it correctly reported that `README` had been updated.
+- **Uses**: in a separate turn or a new conversation, ask the agent to summarise or explain changes. Compare its answer with your own understanding as a way to check your work.
+- **Small commits help here too**: ten changes across ten files produce a wall of AI text that is hard to absorb. People tend to skim it, which is fine for toy projects but not for a real report.
+
+> [!WARNING]
+>
+> When an AI agent asks to run Git commands containing `restore` or `reset`, be careful: these may delete your work.
+
+### 18. Pull requests: merging a branch back into `main`
+
+*01:56:40–02:08:48*
+
+- **Publish, then compare**: after publishing the branch, a **Create pull request** / **Compare & pull request** button appears. If it disappears, go to **Branches**, click the three dots next to your branch, and choose **New pull request**.
+- **Pull request (PR)**: GitHub's interface for reviewing a branch's changes and merging them into another branch. Bitbucket and GitLab call it a "merge request". It is the final point where a human reviews code, which matters in a course where code is AI-assisted.
+- **One feature per branch**: a branch doesn't have to be finished, but its code should run from top to bottom before merging.
+- **Review your own work first**: before clicking **Create**, scroll through the diff and ask:
+  - Are there files that don't belong? Delete them and add them to `.gitignore`.
+  - Did you edit something you shouldn't have?
+  - Is a file missing? It may not have been saved, committed or synced, or it may be ignored.
+- **Stay in your lane**: if you spot a typo in a teammate's section, ask them to fix it instead of editing it yourself. This avoids conflicts.
+- **Title and description**: give the PR a meaningful title and a description of the changes. A few bullet points is fine in this class.
+
+> [!WARNING]
+>
+> On the pull request page, the base repository must be your own (or your group's). If it shows anyone else's username, such as the original course template, change it. Otherwise you are asking to send your changes to the course's project. Using **Use this template** for the group project avoids this step.
+
+### 19. Reviewing, updating, and merging a pull request
+
+*02:08:48–02:16:15*
+
+- **Finding it again**: the **Pull requests** tab at the top of the repository lists open PRs by title.
+- **Comments**: on **Files changed**, hover over a line to leave a comment or start a review. Comments also appear in the main conversation thread.
+- **Updating a PR**: to address feedback, make the change on the same branch, then add, commit and sync. The PR updates automatically. Don't delete the branch or create a new PR.
+- **Demo**: a review comment asked for the username to be in code formatting. The instructor put backticks around his username in `README` on the branch and pushed. The PR showed two commits, and the comment collapsed as outdated.
+- **Backticks for exact text**: putting backticks around text that should be copied exactly as written (like a username) is a good habit.
+- **Merging**: click **Merge pull request**, then confirm. `main` now contains the change. Deleting the branch on GitHub is optional; it can be left in this class.
+
+### 20. Using AI for Git tasks
+
+*02:16:15–02:20:42*
+
+- **Ask what you've done**: as shown earlier, the agent can run Git commands to tell you what has changed. This works much better with small commits and branches.
+- **Commit messages**: ask the AI to help condense many changes into a commit message, then paste it in.
+- **Robot emoji convention**: the instructor tells agents to start AI-written commit messages with a robot or sparkle emoji. This marks commits mostly handled by the AI and helps trace where a problem may have come from.
+- **Pasting errors**: you can paste error messages and ask what buttons to click. Copilot in VS Code is usually good at this.
+- **AI agent vs web chat**: unlike ChatGPT or Claude in a browser, an agent in the coding environment can run commands and see your actual code base.
+
+> [!WARNING]
+>
+> AI assistants sometimes describe buttons that don't exist or aren't where they say. If so, tell the assistant that the button doesn't exist and ask again.
+
+### 21. Forming groups in Canvas
+
+*02:20:42–02:27:38*
+
+- **Where**: Canvas, then **People**, then the **Group project** tab. Drag your name into a group.
+- **Size**: groups of four (capped at four), with perhaps two groups of three.
+- **Unassigned students**: anyone not in a group by the deadline the instructor set, including people absent from class, was placed into a group by the instructor.
+- **Sit together**: once groups formed, students sat with their groups for the setup step.
+
+### 22. Creating the group project repository
+
+*02:27:38–02:48:16*
+
+- **Group leader**: Canvas lists one member as group leader. Only that person makes the copy of the project; everyone else works on that one copy. Others may try it, but must not submit their own copy or confuse the group.
+- **Template**: the instructor shared the HDSx project template link in Canvas. Click **Use this template** to create a new repository; you don't need all the branches.
+- **Naming**: owner = the leader's GitHub username. Any name is fine; ideally include the course name. It can be changed later.
+- **Visibility**: public or private is up to you. If private, the instructor and TA must be added so they can see it.
+- **Adding collaborators**: go to **Settings**, then **Collaborators**, then **Add people**. Add every teammate plus the instructor and the TA. Each repository should list five or six people.
+- **Accepting invitations**: teammates receive an email and must accept it, or they can't make changes.
+- **Final check**: everyone should be able to click **Code** and open the group project as a new codespace. Commits and syncs there are visible to the whole group.
+- **Office hours**: after class, in front of the elevator on the third floor.
+
+> [!WARNING]
+>
+> For the group project, click **Use this template**, not **Fork**. Fork is what you used for individual homework, and it is the wrong button here.
+
+## Code from class
+
+### Ignoring generated PDFs with `.gitignore`
+
+```gitignore
+file*.pdf      # ignore file1.pdf, file2.pdf, ... (* matches any characters)
+!file1.pdf     # "bang" un-ignores this one file despite the rule above
+```
+
+After saving `.gitignore`, the matching PDFs disappeared from the Source Control changes list, and the ignore rule was committed with its own descriptive message.
 
 ## Questions
 
-- **Q:** A student who would miss next week's class noticed the assignment showed no due date on Canvas and asked whether it was okay to submit later.
-  **A:** The missing date was because the assignment had just been released, and the instructor said he'd fix it. Follow the due date given in the assignment itself. The Canvas due date is always the **Monday before class at 4:00 pm**.
+- **Q:** A student asked whether they could submit an assignment late, because Canvas showed no due date for it.
+  **A:** Canvas showed no date only because the assignment had just been released. Follow the due date on the assignment page; Canvas due dates are always the Monday before class at 4:00.
+- **Q:** (question inaudible) How many people can be in a group?
+  **A:** Four per group, capped at four in Canvas, with perhaps two groups having three people.
 
 ## Assignments
 
-- [ ] Git practice assignment: due next week, Monday before class at 4:00 pm.
-- [ ] Group project setup: due next week, Monday before class at 4:00 pm.
-  - Join a group on Canvas.
-  - The group leader creates the team repo with **Use this template**.
-  - Add teammates, the instructor and the TA as collaborators. Everyone accepts the invitation.
-  - Everyone confirms they can open the repo in a Codespace.
-- [ ] In-class exercise: on a new branch, add your name and GitHub username to the top line of the `README` file. Commit, publish the branch, open a pull request into your own repo's `main`, and merge it.
+- [ ] Git practice assignment, due next week (the Monday before class, 4:00).
+- [ ] Group project setup, due next week (the Monday before class, 4:00). The group leader creates the repository from the HDSx project template with **Use this template**, then adds all teammates, the instructor and the TA as collaborators. Every member accepts the invitation and confirms they can open the project in a codespace.
+
+## Textbook
+
+- [Health Data Science: AI and Knowledge Translation (HDSx)](https://ehsanx.github.io/HDSx/): source of the week 4 example code (NHANES equity `summarise()` / `group_by()`) and of the suggested AI prompts for Git tasks.
 
 ---
 
-- prompt: prompt-notes.md @ b25c25f
-- prompt-hash: 368fbd6dc3ac
+- prompt: prompt-notes.md @ 47ff9ea
+- prompt-hash: d3f96f95a529
 - model: claude-opus-5-5 (requested: opus)
 - backend: claude
 - inputs: transcript-plaud.md
-- generated: 2026-10-06
+- generated: 2026-12-02

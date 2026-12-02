@@ -1,229 +1,349 @@
-# Data Visualization with ggplot2: Building, Reading and Auditing Plots
+# Visualising NHANES with ggplot2: Grammar, Overplotting, Missingness and Honest Figures
+
+Date: 2026-10-20
 
 Instructor: Daniel Chen
 
 ## Summary
 
-This Week 6 session introduced data visualization in R with `ggplot2`, using the NHANES Health Equity classroom dataset. The class was run like a modern technical interview. In those interviews the candidate works with an AI coding agent, and the interviewer cares less about the code than about how the candidate reasons. Students were asked questions in front of the class, with T-shirts as the prize, and the instructor kept steering them away from code and toward the data: which variables to plot, why, what they expected to see, and how they would check it.
+This session started the visualisation week. It was run like a modern technical interview: the instructor works alongside an AI coding agent, and students are asked to talk through their reasoning rather than write code. Using the NHANES Health Equity classroom dataset, the class built a first `ggplot2` scatter plot of weight by age one layer at a time. The plot showed two early problems. The first was **overplotting**, where so many points sit on top of each other that density cannot be seen; transparency (`alpha`) helps partly. The second was a message that 1,690 rows had been silently dropped for missing values. The instructor stressed that red console text is not always an error, but it should never be ignored.
 
-The first half built a scatter plot of weight by age one layer at a time. From that plot the class covered the grammar of `ggplot()`: the data, the `aes()` mapping, `geom_*` layers, `labs()` and themes. It also covered overplotting and transparency (`alpha`), and the warning ggplot prints when it silently drops rows with missing values. In a live discussion the class switched the y-axis to BMI, coloured the points by gender, and split the plot into panels by income group. The instructor then used Claude Code, which works much like Copilot, to produce a table of gender-by-income-group counts. That table confirmed a pattern that was hard to see in an overplotted figure.
+Next came audience participation, with T-shirts as prizes. Students swapped weight for BMI and explained why BMI is a useful but imperfect proxy. They coloured points by gender, noticed that the number of dropped rows jumped to about 9,000, and suggested splitting the plot into panels (facets) by income group. A visual hunch, "maybe there are more women in the low-income group", was then checked with a table of counts generated live in Claude Code. That demo introduced `count()` and `pivot_wider()`, and the idea that the data shape a plot needs differs from the shape a report table needs.
 
-The second half covered ways a plot can mislead. The class read through the textbook's mean-BMI-by-income-group plot. Its y-axis is zoomed in so that a nearly flat trend looks like a steep rise. It also quietly drops the COVID-era NHANES cycles because of an `n >= 30` filter applied earlier in the code. The instructor also covered survey weights: everything plotted in class was **unweighted** and does not describe the population. Other topics were missingness that is not random, small cell counts, log scales, and how to prompt an AI for plot code you can defend. A key warning: an AI that "looks at" your figure may report what it expects from its training data rather than what your plot actually shows.
+The second half moved from making plots to judging them. Topics included survey weights (all class plots so far are unweighted), missingness analysis, small or hidden groups, and a worked BMI-by-income-across-cycles plot. That plot looked like a rising trend only because its y-axis was zoomed in. It also quietly lacked the COVID-era cycles, because an `n >= 30` filter had removed them upstream. The session ended with advice on prompting AI with specifics, writing your own labels and limitations, using log scales with care, and documenting prompts in homework. Assignment 5 and Milestone 1 are both due the following Monday.
 
-Two pieces of work are due next Monday: the individual Assignment 5 (visualization) and the group project's Milestone 1 proposal. In all homework, document the prompts you used to get your code. The instructor's office hours are on the third floor, right in front of the elevator.
+## Key takeaways
+
+- A `ggplot2` figure is built in layers: data, then `aes()` mappings, then a `geom_*()` added with `+`, then labels and theme.
+- Code that runs and draws a plot can still have dropped thousands of rows with missing values, so always read the console messages, not just the figure.
+- Overplotting hides how many people sit under each point; `alpha` transparency is the first fix, but summaries or counts are often needed.
+- Do not trust an AI to interpret your figure: on well-known datasets it may report what it expects rather than what your plot shows.
+- A good figure documents itself: the variables (y by x), the units, the data source, what each mark represents, and its limitations.
+- Zoomed (truncated) axes and silently missing groups, such as dropped COVID years, can make a figure mislead even when the code is correct.
+- NHANES is survey data, and everything plotted in class was unweighted, so it describes the sample, not the population.
 
 ## Knowledge Points
 
-### 1. How the session (and the course) is run
+### 1. Class format and announcements ([Deadline and link to M1](https://ehsanx.github.io/HDSx/weeks/week06-visualization/viz07-assignment-a5-and-reference.html#deadline-and-link-to-m1))
 
-- **Interview-style class**: many technical interviews now give you a problem and an AI coding agent (a "harness" such as Copilot or Claude Code), then watch how you work with it. The interviewer assumes you can get code written and assesses your reasoning instead: which questions you ask, which follow-ups, and what you check.
-- **Course arc so far**:
-  - R as a language.
-  - Version control, to move code to a shareable location.
-  - The group project.
-  - Python (Week 5).
-- **Why Python mattered**: the point was not to learn Python. It was to show two things:
-  - VS Code handles many languages.
-  - With AI help, moving to another language is not scary if you know the general steps. The concepts are the same even when the words differ.
+*00:00:00–00:03:33*
 
-### 2. File formats: CSV vs RDS ([textbook: viz01](https://ehsanx.github.io/HDSx/weeks/week06-visualization/viz01-overview-and-goals.html#what-you-produce-this-week))
+- **Interview-style class**: the session was modelled on current technical interviews. The candidate works with an AI agent or "harness" (here Copilot), and the interviewer watches how they use it and asks follow-up questions.
+- **The focus is reasoning, not typing**: interviewers increasingly assume you can produce code. What they assess is what you look for and how you respond to what comes back.
+- **T-shirts**: Posit conference shirts were offered as rewards for taking part in the discussions.
+- **Two things due next Monday**: the individual visualisation assignment (Assignment 5) and the group project's Milestone 1 proposal.
+  - Milestone 1 is about planning the group project. Next week's exploratory data work builds on it.
 
-- **CSV (`.csv`)**: a plain-text table that any program can open, including Excel and Google Sheets. The class data is `nhanes_equity_v6.csv`.
-- **RDS (`.rds`)**: a file saved directly out of R, essentially R's in-memory object written to disk.
-  - You can't double-click it into a spreadsheet.
+### 2. Where the course has been ([Connection](https://ehsanx.github.io/HDSx/weeks/week06-visualization/#connection))
+
+*00:03:33–00:05:14*
+
+- **Recap of the course so far**:
+  - R as a programming language;
+  - version control (moving code from your editor to a shareable location);
+  - the group project, coordinating with other people;
+  - last week, Python.
+- **Why Python was covered**: you do not need to write Python in this course. The point was that VS Code handles other languages too.
+- **Languages share concepts**: with an AI agent, moving to another language is less scary if you know the general steps of your analysis. The words often differ, but the concepts are the same.
+- **The core skill is still reading code**: being able to read through what was produced matters more than writing it.
+
+### 3. Setting up: the NHANES data, and CSV vs RDS files ([Case Study Data Analysis](https://ehsanx.github.io/HDSx/weeks/week06-visualization/#case-study-data-analysis))
+
+*00:05:14–00:08:57*
+
+- **Working file**: the instructor made a copy of the Assignment 5 file, as students do for homework, and pasted in example code.
+- **Loading the data**: the pasted code loads `library(tidyverse)` and reads the CSV at `examples/nhanes-equity/data/nhanes_equity_v6.csv` with `read_csv()`.
+- **RDS files**: the same dataset also exists as an `.rds` file. An RDS file saves an R object directly out of R's memory.
   - It loads back into R faster and is usually smaller.
-- **Other tools' formats**: SAS and Stata also have their own formats, optimised for their own software.
-  - Some formats are deliberately awkward to open elsewhere, which keeps you tied to that software.
-  - Open-source tools like R can usually read them anyway. R can read SAS and Stata files.
+  - It cannot be opened by double-clicking into Excel or Google Sheets. Only R reads it, with `readRDS()`.
+- **Other tools' formats**: SAS and Stata also have their own non-plain-text formats, optimised for their own software.
+- **Open-source tools read other formats**: R can read SAS and Stata files, so you are not locked into one program.
 
-### 3. Check that you are in the right kind of file
+### 4. Check that your file is really a Quarto file ([Setup](https://ehsanx.github.io/HDSx/weeks/week06-visualization/viz02-grammar-and-first-plot.html#setup))
 
-- **Visual cues matter**: in a Quarto (`.qmd`) file, code cells get syntax highlighting and a "run cell" button.
-- **What went wrong in class**: the instructor's pasted file was being treated as a plain Markdown file, so the run button was missing.
-- **The habit**: if the run button or highlighting is missing, check the file type before anything else.
+*00:08:57–00:10:10*
 
-### 4. The grammar of a ggplot ([textbook: viz02](https://ehsanx.github.io/HDSx/weeks/week06-visualization/viz02-grammar-and-first-plot.html#the-five-moving-parts))
+- **Visual cues matter**: after pasting code, the instructor expected a "run cell" button on the code chunk, and none appeared.
+- **Cause**: VS Code was treating the file as plain Markdown, not as a Quarto Markdown (`.qmd`) file.
+- **Fix**: once the file is a proper `.qmd` file, syntax highlighting improves and the run-cell buttons appear.
+- **Habit to build**: use small checks like this along the way to confirm you are in the right place before running anything.
 
-- **`ggplot2`**: the plotting package in the tidyverse. "gg" stands for **Grammar of Graphics**, the idea that a plot is built from separate parts.
-- **Layering system**: `ggplot()` on its own draws a blank canvas, and each part is added on top with a literal `+`.
-- **Data first**: the first argument to `ggplot()` is the data frame.
-  - This is the same tidyverse convention that lets you pipe (`|>`) a cleaned data frame straight into a plot.
-  - Giving only the data still draws nothing, because ggplot hasn't been told what to plot.
-- **`aes()` (aesthetic mapping)**: how you point at columns.
+### 5. The grammar of a ggplot ([The five moving parts](https://ehsanx.github.io/HDSx/weeks/week06-visualization/viz02-grammar-and-first-plot.html#the-five-moving-parts))
+
+*00:10:10–00:15:36*
+
+- **`ggplot()`**: the function from the `ggplot2` package, part of the tidyverse, used for all figures in the course. "gg" stands for **Grammar of Graphics**.
+- **Data comes first**: the first argument is the data frame (`nhanes`). As in the rest of the tidyverse, this lets you pipe (`|>`) a cleaned data frame straight into a plot.
+- **`aes()` (aesthetic mapping)**: how you point to columns, much as you point to a column in `filter()` or `select()`.
   - `aes(x = Age, y = Weight)` puts age on the x-axis and weight on the y-axis.
-  - Swapping them swaps the axes.
-  - This is the code version of choosing x and y columns in Excel.
-  - Once `aes()` is added, the axes appear, but there are still no dots.
-- **`geom_*` functions (geometries)**: say what to draw. Tab-completion after typing `geom_` lists them all. Examples mentioned:
-  - `geom_point()` draws a scatter plot. A scatter plot is just points, so it is not called "geom_scatter".
-  - `geom_histogram()`, `geom_boxplot()`, and error bars.
-  - `geom_smooth()` draws a smoothed line.
-  - `geom_sf()` draws maps.
-- **`labs()`**: adds labels as another layer: `title`, `subtitle`, `x`, `y` (and `color` for the legend).
-- **`theme_minimal()`**: a clean overall look.
-- **Fine-tuning belongs to `theme()`**: legend position, gridlines, angled axis text and font size all live there.
-  - These cosmetic tweaks are a good job to hand to the AI.
-  - Hold off on them until the content of the plot is right.
-- **ggplot documentation**: the instructor recommends it because it is very visual. Once you know what kind of figure you want, there are many examples to work from.
+  - Swapping the axes is just swapping the names. This is the same choice you make by dragging variables in Excel.
+- **`geom_*()` functions**: a family of functions that say *what to draw*.
+  - It is `geom_point()`, not "geom_scatterplot", because a scatter plot is points drawn on the screen.
+- **Documentation**: the instructor recommended the `ggplot2` documentation because it is very visual. Once you know the figure type you want, there are many examples.
 
-### 5. Pick the plot to suit the variable types
+### 6. Building the plot layer by layer ([Your first plot](https://ehsanx.github.io/HDSx/weeks/week06-visualization/viz02-grammar-and-first-plot.html#your-first-plot))
 
-- **Continuous variable**: a number on a range.
-  - Age is continuous even though it's recorded in whole years. It is unlike, for example, cancer stages 0–4, which are categories.
-  - Weight (kg, with decimals) is continuous.
-- **Two continuous variables**: a scatter plot is the first thing to try.
-- **Categorical variables**: call for a different plot (e.g. a box plot), or a different encoding inside the same plot:
-  - colour, e.g. colour points by gender;
-  - **facets**, e.g. split into panels by income group.
-- **Binning**: you can turn a continuous variable into categories, such as low/medium/high.
-  - The dataset's income-group variable (low, middle and high income) was probably made this way, from an income number or an estimate.
+*00:15:36–00:21:57*
 
-### 6. Overplotting
+- **The plot pane stopped working**: plots were not appearing inside the editor, so the instructor moved the code into a new file to continue (see *What went wrong live*).
+- **`ggplot()` alone** gives a blank square, a canvas. `ggplot2` is a layering system.
+- **Adding the data** still gives a blank canvas: R has the data but no instructions about what to draw.
+- **Adding `aes()`** draws the axes, scales and labels, but still no dots, because no geometry has been given.
+- **Adding `+ geom_point()`**: the literal `+` adds a layer, and now a dot appears for each record.
+- **Other geometries**:
+  - error bars;
+  - histograms;
+  - `geom_smooth()` for a smoothed line;
+  - `geom_sf()` for maps;
+  - box plots.
 
-- **Overplotting**: so many points stacked on top of one another that you can't tell where most people are. A region with 1,000 people can look the same as a region with 15.
-  - The column at age 80 had about 2,000 points on one line.
-  - Age 80 is a single column because the dataset stops at 85 and the top ages appear to be grouped. A quick `filter()` and `count()` confirmed the plot matched the data.
-- **What a scatter plot is still good for**: a top-level view of the overall pattern. Here, weight rises through the early years, plateaus, and maybe dips in later years, with some outliers.
-  - The instructor first guessed the units were pounds, then checked: they are kilograms, so 200 kg is a very large outlier.
-- **`alpha` (transparency)**: the first line of defence. Semi-transparent points overlap into darker regions where there are more people.
-  - It helped for the sparse high-weight points.
-  - The dense middle stayed overplotted.
-- **Don't draw conclusions from an overplotted plot**: "there seem to be more red dots here" can't be trusted when you can't see what's underneath. Check with a summary instead (see section 9).
+### 7. Overplotting and transparency (`alpha`) ([Your first plot](https://ehsanx.github.io/HDSx/weeks/week06-visualization/viz02-grammar-and-first-plot.html#your-first-plot))
 
-### 7. Missing values: read R's output, not just the picture
+*00:21:57–00:25:30*
 
-- **Rows dropped silently**: the weight-by-age plot printed a message that it removed 1,690 rows containing missing values.
-  - The text was red, but **red is not an error**. The plot still drew.
-  - The rows were still dropped from your figure.
-- **Why they're dropped**: a point needs both an x and a y value, so a row missing either one can't be placed.
-  - Drawing it at zero would be deceptive: **zero does not mean the same thing as `NA`**.
-- **Compare with earlier weeks**: with `group_by()` + `summarise()`, a missing value made the result `NA`, which was obvious. You then deliberately added `na.rm = TRUE`. In plotting, the drop happens quietly.
-- **Adding variables drops more rows**: when the class coloured points by gender, the dropped count jumped from 1,690 to roughly 9,000. Any row missing gender now couldn't be plotted either.
-- **What to do next**:
-  - Count where the missingness is.
-  - Ask why it's there.
-  - Note it and come back to it, or treat it as alarming. In your own research data, pulled from medical records or interviews, you might not expect missing values at all.
-- **⚠️ Missingness should be close to random**: suppose there were no low-income women at all. That is not random. Either the population doesn't exist or something went wrong in collection, filtering or merging.
-  - Do a missingness analysis before trusting a figure.
-  - Some columns are 90% `NA`, and may be useless for the main analysis or only useful for the people who answered that question.
-- **⚠️ Dropping the `NA` group or small groups** to tidy a plot is fine only if you disclose it.
-  - The instructor's example: the dataset records gender as only male and female. Why? Was the data collected with only two options, or were low-frequency categories dropped on import?
-  - For a study of LGBTQIA populations that would be very concerning.
-- **Where to disclose**: usually the figure caption covers how many rows are missing, what is missing and what was dropped. The figure itself shows the main point. If you need more words, they go in the body text.
+- **Overplotting**: so many points drawn on top of each other that you cannot tell whether an area holds 1,000 people or 15.
+- **What a scatter plot is still good for**: a broad view of the relationship. Here, weight rises through the early years, plateaus, perhaps drops a little in later years, and there are a few outliers.
+- **`alpha` (alpha transparency)**: an argument to `geom_point()` that makes points partly see-through, so overlapping regions look darker. It is the "first line of defence".
+- **Effect in class**: the less common, heavier weights stood out, but the dense middle was still overplotted. Other approaches are needed there.
+- **Units**: the instructor first guessed pounds, then confirmed that weight is in **kilograms**. That makes a 200 kg point a very large outlier.
 
-### 8. Labelling: figures should be self-documenting ([textbook: viz02](https://ehsanx.github.io/HDSx/weeks/week06-visualization/viz02-grammar-and-first-plot.html#your-first-plot))
+### 8. "Removed rows containing missing values" ([Silent missingness](https://ehsanx.github.io/HDSx/weeks/week06-visualization/viz04-misleading-design.html#silent-missingness))
 
-- **Readers look at the figure first**: they only read the surrounding text if the figure isn't enough. If it's poorly labelled, they usually skip it.
-- **Name the variables**: the convention (from statistics) is **y by x**, i.e. the dependent variable by the independent variable. Example: "Weight by age".
-- **Give units**: "Weight (kg)". For age, units are less essential, but this class expects them.
-  - If space is tight, units can go in the title or subtitle, as long as they're somewhere in the figure.
-- **Give the data source**: in the title, subtitle or a footnote. You can shorten it, e.g. "NHANES weight by age", with details in a subtitle.
-- **Say what each mark is**: for example, "one point per record", and what colour or size mean if they're used.
-- **Put a simple conclusion on the figure if that is why it exists**: for example, if the study is about low-income groups, state the finding in the title or subtitle so readers get the point at a glance.
+*00:25:30–00:29:47*
 
-### 9. Check what you think you see, using a summary table
+- **The message**: re-running the plot showed that `ggplot2` removed **1,690 rows** containing missing values.
+- **Red text is not always an error**: the code worked and the figure was drawn, but the message reports something you need to deal with.
+- **Contrast with earlier weeks**: `group_by()` + `summarise()` made missingness obvious by returning `NA`. You then had to choose `na.rm = TRUE` deliberately. `ggplot2` drops the rows quietly instead.
+- **Why the rows are dropped**: if age *or* weight (either or both) is missing, there is no position on one axis. Plotting such rows at zero would be deceptive, because zero is not the same as `NA`.
+- **Your next question** should be where the missingness is and how much of it there is.
+  - In your own research data, collected from medical records or interviews, unexpected missingness may be alarming.
 
-- **The question**: after faceting by income group, the low-income panel looked "more red" (more female). How do you prove that to yourself? Use a count table of gender by income group.
-- **`count()`**: counts rows in each combination of categories. It is shorthand for `group_by()` + `summarise(n = n())`.
-  - You can check this yourself, or ask the AI to rewrite the code with `group_by()`/`summarise()`.
-- **Result**:
-  - The high-income male and female counts were roughly equal.
-  - Low income had about 2,000 more females than males.
-  - Middle income was in the 17,000s for both.
-  - This is a valid exploratory observation. You are describing the data, not making claims. Whether it's "significant" is a separate question.
-- **`pivot_wider()`**: reshapes a table so each row is one income group, with separate `female` and `male` columns, like an Excel pivot table. The reverse is `pivot_longer()`.
-  - The AI's version dropped the missing-count row. There is probably an argument to keep it.
-- **Two shapes of the same data**:
-  - **Long format** (columns `IncomeGroup`, gender, count) is what ggplot needs, because `aes()` must point to a column such as gender, not to separate male/female columns.
-  - **Wide format** is often more compact for a table in a report.
-  - A tidy version of such a table can sit next to the figure to give it context.
+> [!WARNING]
+>
+> If an AI agent hands you plot code and you only look at the figure, you can miss that it dropped 1,690 rows of your data. Always read R's console output as well as the plot.
 
-### 10. Working with AI assistants
+### 9. Matching the figure to the variable type ([Three things to check on every plot](https://ehsanx.github.io/HDSx/weeks/week06-visualization/viz02-grammar-and-first-plot.html#three-things-to-check-on-every-plot))
 
-- **Think through the problem before prompting**:
-  - Say which variables, why, and what you expect to see.
-  - Predicting the result helps you spot when the answer comes back weird or unhelpful.
-  - Your plain-language reasoning ("colour the points by gender") is essentially the prompt. The code is just `color = ` inside `aes()`.
-- **Ask small, specific questions**: they get small chunks of code, which are much easier to read and review.
-- **Don't just hand the AI your homework**: for real work you need to understand your data.
-  - Small findings, like 2,000 extra women in the low-income group, may matter later.
-  - The model won't pick up on them for you.
-- **⚠️ Don't trust an AI's reading of your figure**: models can take images as input, but the instructor cited a talk at the Scientific Python conference (July). Researchers:
-  - took the well-known cars dataset, where more horsepower means lower fuel efficiency;
-  - deliberately flipped a sign in the raw data;
-  - plotted it and asked an LLM what it saw.
+*00:29:47–00:33:04*
 
-  The LLM confidently reported the *original* inverse relationship, from its training data, while claiming to have looked at the image. NHANES is in thousands of papers, so the same risk applies here. Write the interpretation yourself, because the story is yours.
-- **Prompting tips** ([textbook: viz05](https://ehsanx.github.io/HDSx/weeks/week06-visualization/viz05-ai-prompts-and-audit.html#template-1-start-from-the-data-not-the-picture)):
-  - Give it the data, not an image to recreate.
-  - Name the data frame, the columns and the plot type.
-  - State data types where they're unclear, e.g. "`Cycle` is categorical, income group is categorical, this one is continuous".
-  - More context gives a better first answer, and lets you ask useful follow-ups like "is there another way to visualize this?".
-  - You can only be that specific if you've looked at your data.
-- **Context gaps**:
-  - Copilot only "sees" what it reads or prints from your files, so it can miss earlier steps.
-  - A web chat interface knows nothing about your code. For example, it won't know you filtered to groups of 30 or more.
-  - So write titles, legends and labels yourself, or prompt for them in detail. Use the AI mainly to polish the wording.
-- **Cost**:
-  - The Claude Code query in class would have cost about US$0.25 at per-token prices.
-  - The instructor's October usage would be about $4,000 at those prices, against a roughly $20/month subscription.
-  - This gap is why people call current AI usage unsustainable.
+- **Continuous vs categorical**:
+  - Age is a **continuous** number with a numeric range, even though it is recorded in whole years. It is unlike a coded category such as cancer stage 0–4.
+  - Weight in kg, with decimals, is also continuous.
+- **Two continuous variables** suggest a scatter plot as the first attempt. Another option is to bin age into groups and count per group.
+- **Checking the age range**: the class ran `filter()` to keep `Age >= 80`, then counted the ages. The dataset stops at **85**, which matched what the figure showed.
+- **Spotting overplotting**: the column of points at age 80 holds about 2,000 points. A scatter plot may not be the best summary of this data.
 
-### 11. Survey weights: ⚠️ unweighted is not the population ([textbook: viz03](https://ehsanx.github.io/HDSx/weeks/week06-visualization/viz03-worked-example.html#goal))
+### 10. Labels, themes and self-documenting figures ([Three things to check on every plot](https://ehsanx.github.io/HDSx/weeks/week06-visualization/viz02-grammar-and-first-plot.html#three-things-to-check-on-every-plot))
 
-- **Why weights exist**: a random sample won't contain every demographic group in its true proportion. Even the time of day you sample affects who responds.
-- **What weights do**: survey producers compare the sample to census data and boost under-represented groups.
-- **NHANES and the class data**: NHANES-type surveys usually have a weight column. The classroom subset probably doesn't include it, and nothing in class used one.
-- **⚠️ Every plot today is unweighted**: it shows exactly what was collected, not an estimate representative of the population. Always state plainly whether you used weighted or unweighted values.
-- **Combining vs weighting**: BMI combines variables. Weighting is a different idea, which adjusts how much each response counts.
+*00:33:04–00:36:28*
 
-### 12. BMI as a variable
+- **Have a reason for the plot**: an LLM will happily give you a scatter plot of age and weight. You need to know why the plot exists and what part of the story it tells.
+- **`labs()`**: another layer that adds `title`, `subtitle`, `x` and `y` labels.
+- **`theme_minimal()`**: a cleaner overall look, added as a further layer.
+- **Units**: put the unit in the axis label, for example "Weight (kg)". If space is tight, the unit can go in the title or subtitle, as long as it is documented somewhere in the figure.
+- **Self-documenting figures**: readers often look at a figure before (or instead of) the text around it. A poorly labelled figure frustrates people, and they skip it.
 
-- **What BMI is**: a combination of weight and height. It standardises weight for height. 100 kg means something different at seven feet tall than at 1.5 m.
-- **It is a proxy**: useful in general populations, but it fails for athletes. Every transformation has pros and cons.
-- **Swapping weight for BMI changed the shape of the plot, not just the units**: the rise-then-dip pattern became flatter and less dramatic. BMI accounts for something extra, namely height.
-- **General principle**: when comparing, standardise as many variables as you sensibly can.
-- **When you change a variable, update the title and axis labels too**. A student spotted this was the next problem after the switch.
+### 11. Don't let the AI interpret your plot ([A note on what NOT to ask the AI](https://ehsanx.github.io/HDSx/weeks/week06-visualization/viz05-ai-prompts-and-audit.html#a-note-on-what-not-to-ask-the-ai))
 
-### 13. How a plot can mislead ([textbook: viz04](https://ehsanx.github.io/HDSx/weeks/week06-visualization/viz04-misleading-design.html#six-failure-modes))
+*00:36:28–00:40:17*
 
-- **⚠️ Truncated or zoomed y-axis**:
-  - In the mean-BMI-by-cycle plot, one line (`coord_cartesian(ylim = ...)`) zooms the y-axis so BMI looks like it's rising steeply.
-  - Unzoomed, the line looks roughly flat.
-  - This is extremely common in public and commercial communication, e.g. "BMI is rising, buy our product".
-  - **But** not every axis must start at 0. A BMI of 0 is essentially impossible, so truncating can be valid. Only do it when it doesn't exaggerate a relationship.
-- **⚠️ Hidden missing time periods**:
-  - The same plot silently has no 2019–2021 cycles. The COVID years are gone.
-  - Nothing in the figure shows this. It happened upstream, where the summary kept only groups with `filter(n >= 30)`.
-  - **How to catch it**: look at the unique values of the x variable (`Cycle`), or count them. Are all years present? If not, find out why.
-  - **How to show it**:
-    - Keep the gap years and draw them with a dotted line. This is the instructor's preferred prompt.
-    - Or split into facets with a visible gap. This looks odd if one side is a single point.
-    - A jagged break line is a third option, which the instructor wasn't sure ggplot supports.
-    - A dotted line does more than any amount of caption text.
-- **COVID as a confounder**:
-  - COVID-era data is often flagged or excluded by data providers because it needs extra adjustment.
-  - Models trained without those years, or with them unadjusted, can behave badly.
-  - The instructor's insurance example: extra deaths in 2020–2022. Was that a real rate change, or COVID? Always ask what external factors could make your data behave differently over time.
-- **The "n ≥ 30" rule of thumb**: a simplified convention, from t-test style statistics, of wanting at least 30 people per group. Power analysis is the proper version.
-- **Hidden small cell counts**: tiny groups, such as an `NA` group or a very small income band, look the same as large ones in a plot. People often drop them because they're barely visible. Be deliberate about it and disclose it.
-- **Log scales**:
-  - When values span several orders of magnitude, big bars swamp small ones. A log axis puts everything on one figure.
-  - General audiences find log scales hard to read, so public-facing figures often split into facets or lower/higher panels instead.
-  - Log scales are fine when that is the story, e.g. a linear relationship on a log scale. Astronomers log-scale everything.
-- **Straight-line models**: early health statistics courses use t-tests and linear models, which draw a straight line. Generalised linear models transform that straight line into other shapes, but they still begin from a straight line. Be careful about that.
-- **Trust**: figures that clearly mark their limitations (dotted lines, stated exclusions, honest axes) and say what to look at are more credible. Beware the "IKEA effect" of overrating your own work.
+- **Images as input**: many AI tools accept images, and nothing stops you pasting your figure into ChatGPT or Copilot and asking "what do you see?".
+- **The problem**: NHANES is heavily published on and used in classes. A model may recognise the dataset and report findings from its training data instead of reading your image.
+- **The talk example**: at a Scientific Python conference talk in July, presenters flipped a sign in the well-known cars dataset, so that fuel efficiency *rose* with horsepower. They plotted it and asked an LLM to describe the figure. It confidently reported the original inverse relationship while claiming to see the image.
+- **Your role**: the LLM can write code and help guide you, but you must stop, slow down, and write your own interpretation.
+
+> [!WARNING]
+>
+> An LLM looking at a figure of a well-known dataset may confidently report the finding it *expects* rather than what your figure actually shows. Interpretation is your job.
+
+### 12. What a title and labels should say ([What a "good" descriptive plot does](https://ehsanx.github.io/HDSx/weeks/week06-visualization/viz01-overview-and-goals.html#what-a-good-descriptive-plot-does))
+
+*00:40:17–00:44:00*
+
+- **"y by x"**: the convention from statistics is to name variables as y by x (dependent by independent), for example "Weight by age".
+- **Name the data source**: put it in the title, subtitle, or a footnote. Shorthand such as "NHANES weight by age" is fine if the detail appears elsewhere.
+- **Say what each mark represents**: points may also be coloured or sized by other variables. Be explicit, for example "one point per record".
+- **Break exercise**: before a five-minute break, the class was asked two questions:
+  - How would you incorporate (or calculate) BMI?
+  - What other variable would you overlay, and how?
+
+### 13. Interview exercise: swapping weight for BMI
+
+*00:49:14–00:55:29*
+
+- **A student's proposal**: BMI is a function of weight, so set the y-axis to BMI. It works because BMI is also continuous, so the plot is still a scatter.
+- **What BMI is**: weight standardised by height. 100 kg means something different at seven feet tall than at 1.5 m.
+- **A proxy with limits**: BMI is useful in general populations, but it is a proxy with problems; it fails for athletes, for example.
+- **Interview framing**: the follow-up questions ("why does that work?", "why BMI over weight?") test your thinking. Naming BMI as a *proxy* that standardises for height is the strong answer.
+- **Update the labels too**: after switching to BMI, the title and y-axis label had to change.
+- **The shape changed**: the curve flattened compared with weight. BMI is not just a change of units; it accounts for something else.
+  - Standardise where you can when comparing, but every transformation has pros and cons.
+
+### 14. Adding a categorical variable with colour
+
+*00:55:29–01:01:45*
+
+- **Other continuous variables**: a student listed PIR (poverty-income ratio) and waist as continuous candidates for scatter plots.
+- **Categorical variables**: might call for a different plot, such as a box plot, or for colouring the points. A student suggested colouring by gender.
+- **In code**: you add `color = <the gender column>` inside `aes()`. Saying "colour it by gender" is exactly what you would type to the agent.
+- **Predict before you look**: anticipating what you expect to see (for example, men weighing more) helps you notice when a result is weird or unhelpful.
+- **Visual polish**: darker points, legend position, removing gridlines and similar tweaks are tasks the LLM is good at, mostly under `theme()`. Hold off on these until later.
+- **Missing rows jumped**: dropped rows went from 1,690 to about 9,000. Records missing gender cannot be plotted either.
+- **Reading the result**: the heaviest outlier is male, and there seemed to be more red points in one region. Overplotting still makes any conclusion shaky.
+
+### 15. Binning and facets
+
+*01:01:45–01:07:20*
+
+- **Binning**: a student suggested categorising a continuous variable, such as BMI or weight, into low, medium and high.
+  - The dataset's income group variable (low, middle, high income) was probably built this way from a household income number.
+- **Constraint**: keep gender on colour. How do you add income group as well?
+- **Facets**: split the plot into panels by a category.
+  - `facet_wrap()` takes one categorical variable.
+  - `facet_grid()` lays panels out in two dimensions for two categorical variables.
+- **Live attempt**: the first try at the facet code did not work and needed a correction before the panels appeared.
+- **Describing panels**: compare what is the same and what differs between, for example, the high- and low-income panels. Remember that overplotting limits conclusions.
+
+### 16. Testing a visual hunch with a count table, using Claude Code
+
+*01:07:20–01:15:18*
+
+- **The hunch**: "maybe there are more females in the low-income group." How would you prove it to yourself? Students suggested a frequency table or count.
+- **Why check**: if a check confirms a pattern, it can go into the figure (for example in a subtitle) or into the study's story.
+- **Claude Code**: the instructor used Claude Code in place of Copilot; it looks slightly different but works much the same. The prompt asked for a table of counts of gender by income group, placed at a specific line in the file.
+- **Cost**: the query showed a running cost of about US$0.25 per query at per-token prices. The instructor's October usage would have been about US$4,000 at those prices, far above a ~$20/month subscription. This is why people call AI usage unsustainable.
+- **What came back**: code using `count()` plus `pivot_wider()`. The instructor removed `pivot_wider()` at first to keep things simple.
+
+### 17. Reading AI code: `count()`, small chunks, and `pivot_wider()`
+
+*01:15:18–01:24:36*
+
+- **`count()`**: a new function with a self-explanatory name. It is shorthand for `group_by()` + `summarise(n = n())`, and you can ask the LLM to rewrite it that way to check.
+- **Result**: high-income counts were similar for the two genders. Low income showed roughly 2,000 more females.
+  - That is a valid exploratory observation; whether it is "significant" is another question.
+- **Ask small questions**: small prompts produce small chunks of code that are easier to review. For data work you must understand the dataset, and details like this may matter later.
+- **`pivot_wider()`**: reshapes the table so that each row is an income group, with separate male and female columns. It is like an Excel pivot table, and it is often more compact for a report. `pivot_longer()` goes the other way.
+  - The instructor noted that this version dropped the missing counts; there is probably an argument to keep them.
+- **Plot shape vs report shape**: `ggplot2` needs a *long* table with a `gender` column to point to, not separate male and female columns. A wide table is often better for presentation.
+- **Put conclusions in the figure**: a short table before the figure gives context. If the figure's point is simple (for example, the female count in the low-income group), state it in the figure.
+
+> [!WARNING]
+>
+> Don't just hand the homework to the LLM and say "go and do it." For real work you need to understand the data yourself, because small details the model doesn't flag can matter later.
+
+### 18. Linear models, and weighted vs unweighted survey data ([Weighted-vs-unweighted ambiguity](https://ehsanx.github.io/HDSx/weeks/week06-visualization/viz04-misleading-design.html#weighted-vs-unweighted-ambiguity))
+
+*01:27:03–01:30:56*
+
+- **Linear models (an aside)**: later health statistics courses build from t-tests to linear models (straight lines). Generalised linear models transform that straight line into other shapes, but they still start from a straight line.
+- **Combining variables vs weighting**: BMI combines variables. Survey weighting is a different idea.
+- **Why weights exist**: a random sample rarely captures every demographic in the right proportion. For example, sampling UBC students in the early morning reaches a different group than sampling late at night.
+- **How weights work**: surveys compare the sample to census data and boost the under-represented groups. A weight column carries this information.
+- **Class data is unweighted**: no weight variable was used today, and it may not be in the classroom subset. The plots show exactly what was collected, not the population.
+
+> [!WARNING]
+>
+> With health survey data, be explicit about whether you used weighted or raw (unweighted) values. Everything plotted in class was unweighted and does not represent the population.
+
+### 19. Missingness analysis and hidden small groups ([Hidden small-cell counts](https://ehsanx.github.io/HDSx/weeks/week06-visualization/viz04-misleading-design.html#hidden-small-cell-counts))
+
+*01:30:56–01:39:57*
+
+- **Dropping the `NA` group**: dropping the `NA` income group from the count table was fine for that point, but any dropped data calls for a **missingness analysis**.
+- **Missing not at random**: check whether data are missing for an essentially random reason. An extreme example: no low-income women at all. Is that because the population is absent, because of how data were collected, or because rows were lost when data were combined?
+- **Mostly empty columns**: sometimes 90% of a column is `NA`. You may decide it is not useful, or analyse only the people who answered.
+- **Captions carry the details**: the figure shows the main point; how much was missing and what was dropped goes in the caption, with more in the body text.
+- **Hidden or small cell counts**: tiny groups are often removed because they are barely visible. Be mindful of what you lose.
+- **Questioning categories**: gender appears only as male and female. Was the data collected that way, or were low-frequency categories dropped on import? For a study of LGBTQIA+ populations, this would be very concerning.
+
+### 20. Reading a polished figure and spotting a zoomed axis ([Truncated y-axis exaggeration](https://ehsanx.github.io/HDSx/weeks/week06-visualization/viz04-misleading-design.html#truncated-y-axis-exaggeration))
+
+*01:39:57–01:43:49*
+
+- **Reading the code aloud**: the plot of mean BMI by income group across NHANES `Cycle` uses:
+  - `color` and `group` for income group;
+  - `geom_line()` and `geom_point()`;
+  - a colour palette;
+  - a manual y-axis setting;
+  - `labs()` for title, x, y and legend;
+  - a theme setting the base font size;
+  - rotated x-axis text;
+  - the legend moved to the bottom.
+- **Matching code to output**: the larger font, angled x labels and bottom legend are all visible in the figure.
+- **The zoomed axis**: the y-axis does not start at zero, so BMI appears to rise over time. Without the zoom, the lines look relatively flat.
+- **Why it is common**: zoomed axes appear constantly in general-public communication to exaggerate claims ("BMI is rising, buy our product"). It takes a single line of code.
+
+> [!WARNING]
+>
+> Zooming the y-axis can create a dramatic trend out of an almost flat line. It is very easy to do, with one line of code, and very common in public-facing figures. Watch for it.
+
+### 21. The missing COVID years and the n ≥ 30 filter ([Prepare a Descriptive Summary](https://ehsanx.github.io/HDSx/weeks/week06-visualization/viz03-worked-example.html#prepare-a-descriptive-summary))
+
+*01:43:49–01:51:36*
+
+- **What was missing**: the 2019–2021 cycles (the COVID years) do not appear on the figure. The instructor called this very subtle and said he almost missed it himself.
+- **Cause**: upstream, the summary step kept only groups with `n >= 30`. Nothing in the figure reveals that the years were dropped.
+- **The "30" rule of thumb**: a simplified convention from t-test-style statistics so that later statistics work without low-count adjustments. Power analysis is the fuller treatment.
+- **How to fix the display**:
+  - facet with a visible gap (awkward if only one point is left);
+  - a jagged axis break;
+  - keep the years and draw them with a dotted line, which was the instructor's preferred prompt.
+- **How to discover gaps**: look at the unique values or counts of the x variable (`Cycle`). Are all years there? If not, why?
+  - Summarised data from elsewhere often omits or flags COVID years.
+- **Confounding**: COVID-era changes (for example, excess deaths in life insurance data from 2020–2022) may reflect COVID rather than the effect you are studying.
+
+> [!WARNING]
+>
+> Don't treat a dataset blindly as is. Years or groups can vanish upstream, as the COVID cycles did here, and external events like COVID can confound what you see.
+
+### 22. Prompting, labels and limitations ([Three prompt templates that work](https://ehsanx.github.io/HDSx/weeks/week06-visualization/viz05-ai-prompts-and-audit.html#three-prompt-templates-that-work))
+
+*01:51:36–01:57:13*
+
+- **Give it the data, not an image**: don't ask it to "recreate this image".
+- **Be specific**: name the variables and columns and the figure type. State data types where they are unclear, for example "`Cycle` is categorical, income group is categorical, this is continuous."
+- **More context, better answers**: with context, you can also ask "is there another way to visualise this?". Being specific requires knowing your data, which is why summary counts matter.
+- **The context gap**: a web chat interface cannot see your earlier code, such as the `n >= 30` filter. Write the labels, title and legend yourself, or prompt for them in detail and let the LLM copy-edit.
+- **Make limitations visible**: a dotted line for the missing years, plus a note on the n ≥ 30 filter, does more than paragraphs of text.
+  - Beware the "IKEA effect" of over-valuing your own work.
+  - Honest, limitation-aware figures earn more trust.
+- **Truncation can be valid**: a BMI of zero barely exists, so not starting at zero can be fine. Just don't use it to exaggerate a relationship.
+
+### 23. Log scales
+
+*01:57:13–02:00:09*
+
+- **The problem**: when values span several orders of magnitude, a giant bar swamps tiny bars and the small ones are unreadable.
+- **The log-scale option**: putting the axis on a log scale keeps everything on one figure.
+- **The cost**: log scales are mentally taxing for general audiences, so public communication tends to avoid them.
+- **Alternatives**: split low and high groups, or use facets.
+- **When it fits**: if your story is a linear relationship on a log scale, that's fine. Think about who will read the figure; astronomers, for example, work in log scales routinely.
+- **Summary**: pay attention to axis values. Not every axis must start at zero, but have a reason.
+
+### 24. Homework expectations and documenting prompts ([The paper-trail rule (still in force)](https://ehsanx.github.io/HDSx/weeks/week06-visualization/viz05-ai-prompts-and-audit.html#the-paper-trail-rule-still-in-force))
+
+*02:00:09–02:03:10*
+
+- **Two items due next Monday**:
+  - the individual visualisation assignment;
+  - the group project proposal (Milestone 1).
+- **The proposal is just a proposal**: work with your dataset, think through the problems and what you expect to see, and do a quick look at what is in the data. The aim is to confirm that everyone has access to the data and can load it.
+- **Document your prompts**: the course assumes you use AI. What you are asked to record is the prompt that produced each piece of code.
+  - Prompts need not be verbatim.
+  - Summarise multi-turn exchanges rather than pasting whole transcripts.
+- **Why it helps**: think of it as what you would type to reproduce the code. A prompt also helps you later understand code you don't fully follow.
+- **Office hours**: third floor, in front of the elevator.
+  - From the stairs, go past the double doors on your right.
+  - From the elevator, walk slightly left.
 
 ## Code from class
-
-No command log was provided for this session. The code below is the textbook code the transcript shows the class working from, plus code spoken clearly in class.
 
 ### Loading the NHANES data
 
 Textbook: [Load the cached NHANES CSV](https://ehsanx.github.io/HDSx/weeks/week06-visualization/viz02-grammar-and-first-plot.html#load-the-cached-nhanes-csv)
 
 ```r
-library(tidyverse)                       # loads ggplot2 along with dplyr, readr, etc.
+library(tidyverse)
 
 candidate_paths <- c(
   "examples/nhanes-equity/data/nhanes_equity_v6.csv",
@@ -232,28 +352,28 @@ candidate_paths <- c(
 data_path <- candidate_paths[file.exists(candidate_paths)][1]   # use whichever path exists
 nhanes <- read_csv(data_path, show_col_types = FALSE)
 
-glimpse(nhanes)                          # column names and types
+glimpse(nhanes)                                                  # column names and types
 ```
 
-The instructor also mentioned the same data cached as `nhanes_equity_v6.rds`, which is R's own format.
+The instructor pasted pre-written example code that loads the tidyverse and reads this CSV. The textbook's version is shown here.
 
-### Building the weight-by-age scatter plot one layer at a time
+### Building the weight-by-age scatter plot
 
 Textbook: [Your first plot](https://ehsanx.github.io/HDSx/weeks/week06-visualization/viz02-grammar-and-first-plot.html#your-first-plot)
 
 ```r
-ggplot()                                  # blank canvas
-ggplot(nhanes)                            # data given, still nothing to draw
-ggplot(nhanes, aes(x = Age, y = Weight))  # axes appear, no points yet
+ggplot()                                      # blank canvas
+ggplot(nhanes)                                # data, but nothing to draw yet
+ggplot(nhanes, aes(x = Age, y = Weight))      # axes appear, no points
 ggplot(nhanes, aes(x = Age, y = Weight)) +
-  geom_point()                            # scatter plot; heavily overplotted
+  geom_point()                                # scatter plot; heavily overplotted
 ```
 
-The class then added transparency, labels and a theme. The finished textbook version:
+The class built the plot one layer at a time as shown above. It then added transparency, labels and a theme. The textbook's finished version:
 
 ```r
 ggplot(nhanes, aes(x = Age, y = Weight)) +
-  geom_point(alpha = 0.2) +               # semi-transparent points to show overlap
+  geom_point(alpha = 0.2) +                  # translucent points to show overlap
   labs(
     title = "Weight by age, NHANES Health Equity classroom dataset",
     subtitle = "One point per record; unweighted, descriptive only",
@@ -263,112 +383,93 @@ ggplot(nhanes, aes(x = Age, y = Weight)) +
   theme_minimal()
 ```
 
-Running this printed a message that 1,690 rows containing missing values had been removed. The plot still drew; see Knowledge Point 7.
+Running this prints a message that 1,690 rows with missing values were removed. The figure still appears.
 
 ### Checking the top of the age range
 
 ```r
 nhanes |>
-  filter(Age >= 80) |>                    # keep only rows aged 80+
-  count(Age)                              # how many records at each age
+  filter(Age >= 80) |>     # keep only the oldest participants
+  count(Age)               # how many at each age: the data stops at 85
 ```
 
-The ages stopped at 85. This confirmed the dense column near 80 on the plot was real data rather than a plotting artefact.
+### Swapping weight for BMI, then colouring by gender
 
-### Changing and extending the scatter plot (done live, exact code not recorded)
+The class changed `y = Weight` to `y = BMI` and updated the title and y-axis label to match. It then added `color =` the gender column inside `aes()`, which raised the dropped-row count to about 9,000. Faceting by income group followed. The exact gender column name and facet code were not captured, so they are not reproduced here.
 
-- **BMI instead of weight**: `y = Weight` was changed to `y = BMI`, and the title and y-axis label were updated to say BMI.
-- **Gender as colour**: points were coloured by gender by adding `color = ` mapped to the gender column inside `aes()`. The dropped-rows count rose to roughly 9,000.
-- **Income-group panels**: the plot was split into panels by income group with a facet function.
-  - `facet_wrap()` takes one categorical variable.
-  - `facet_grid()` lays out a two-dimensional grid and can take two.
-- **Count table from Claude Code**: the instructor asked Claude Code for "a table of counts of gender by income group". It returned code using `count()` followed by `pivot_wider()`. The instructor first removed the `pivot_wider()` step, then came back to explain it.
-
-### The flawed mean-BMI-by-cycle plot
+### Mean BMI by income group across NHANES cycles
 
 Textbook: [Seeing it: a before/after pair](https://ehsanx.github.io/HDSx/weeks/week06-visualization/viz04-misleading-design.html#seeing-it-a-beforeafter-pair)
-
-The summary behind the plot. The last line is where the COVID cycles disappear:
 
 ```r
 bmi_by_income_cycle <- nhanes |>
   filter(!is.na(BMI), !is.na(IncomeGroup), !is.na(Cycle), Age >= 20, Age <= 80) |>
   group_by(Cycle, IncomeGroup) |>
   summarise(n = n(), mean_bmi = mean(BMI), .groups = "drop") |>
-  filter(n >= 30)                         # drops small groups, including the 2019–2021 cycles
-```
+  filter(n >= 30)                              # this line silently drops the COVID-era cycles
 
-The plot the instructor read aloud line by line:
-
-```r
 ggplot(
   bmi_by_income_cycle,
-  aes(x = Cycle, y = mean_bmi, color = IncomeGroup, group = IncomeGroup)  # group: one line per income group
+  aes(x = Cycle, y = mean_bmi, color = IncomeGroup, group = IncomeGroup)
 ) +
-  geom_line(linewidth = 1.2) +                  # lines...
-  geom_point(size = 2.5) +                      # ...and dots
-  scale_color_brewer(palette = "Dark2") +       # colour palette
-  coord_cartesian(ylim = c(27.5, 31.5)) +       # ⚠️ manual zoom: exaggerates a nearly flat trend
+  geom_line(linewidth = 1.2) +
+  geom_point(size = 2.5) +
+  scale_color_brewer(palette = "Dark2") +
+  coord_cartesian(ylim = c(27.5, 31.5)) +      # the "manual y-axis" zoom that exaggerates the trend
   labs(
     title = "Income level causes BMI to rise across NHANES cycles",
     x = "NHANES cycle",
     y = "Mean BMI",
-    color = "Income group"                      # legend title
+    color = "Income group"
   ) +
-  theme_minimal(base_size = 12) +               # larger base font
-  theme(axis.text.x = element_text(angle = 45, hjust = 1),  # rotated x-axis labels
-        legend.position = "bottom")
+  theme_minimal(base_size = 12) +
+  theme(axis.text.x = element_text(angle = 45, hjust = 1), legend.position = "bottom")
 ```
 
-In class the discussion focused on the zoomed axis and the missing COVID years. The textbook's "after" version removes the zoom with `expand_limits(y = 0)` and rewrites the title so it doesn't claim causation.
+The instructor read this code aloud and identified two problems: the manual y-axis zoom and the missing 2019–2021 cycles. Its causal title was not discussed in class.
 
 ### What went wrong live
 
-- **Run button missing in the notes file**: the pasted file was being treated as plain Markdown, not Quarto (`.qmd`). There was no cell-run button and syntax highlighting was poor. It worked once the file was a proper `.qmd`.
-- **Plots not appearing in the VS Code plot pane**: the instructor's plots stopped opening inside the editor window. He worked around it by copying the code into a new file and carrying on. He later suspected someone else was using the same setup at the same time.
-- **Faceting syntax from memory**: the first attempt at adding the income-group facet didn't run. After a couple of tries the syntax was corrected and the panels appeared. The transcript doesn't record the exact fix. When unsure of facet syntax, check the ggplot documentation or ask the AI.
+- **File not recognised as Quarto**: no run-cell buttons appeared because VS Code treated the file as plain Markdown. Making it a proper `.qmd` file fixed the highlighting and buttons.
+- **Plots not showing in the editor pane**: plots would not open in the usual window. The instructor copied the code into a new file to carry on.
+- **First facet attempt failed**: the facet code written from memory did not work on the first try. After a correction, the panels by income group appeared.
 
 ## Questions
 
-- **Q:** During the BMI discussion, a student asked whether the instructor's question was about *how* to use BMI in the plot or *why*.
-  **A:** Both, asked in turn. First, how you would switch the plot to BMI: put `BMI` on the y-axis. Then, why you'd use BMI over weight. In an interview the expected answer is that BMI is a proxy, and a useful one because it standardises weight for height. Naming it as a proxy matters.
-- **Q:** (Mock interview, instructor to a student) How would you bring BMI into the weight-by-age plot, and why does that work?
-  **A:** The student said to put BMI on the y-axis, since BMI is continuous and so still suits a scatter plot. The student also said BMI is more abstract than raw weight and best shown alongside it. The student didn't know how BMI is calculated. The instructor explained it combines weight and height, and noted that "I don't know" is an acceptable interview answer.
-- **Q:** (Mock interview) Which other variables would be worth looking at alongside these?
-  **A:** The student listed the other continuous variables (PIR, waist, and similar) for more scatter plots. For categorical variables they suggested a different plot type, such as a box plot, or colouring the points by gender. The instructor agreed: colour by gender if the research question is about gender differences. The plain-language reasoning is exactly what you'd type to the AI.
-- **Q:** (Mock interview, second student) How else could you use a continuous variable like BMI?
-  **A:** Bin it into categories such as low/medium/high. The instructor pointed out that the dataset's income-group variable was likely made this way.
-- **Q:** (Mock interview) Gender already uses colour. How would you add income group as well?
-  **A:** The student suggested splitting the plot by category. The instructor confirmed ggplot has this built in as facets: `facet_wrap()` for one variable, `facet_grid()` for a two-way grid.
-- **Q:** (Mock interview) The low-income panel looks more female. How would you show that is actually true?
-  **A:** Use a summary: a frequency table counting gender within each income group. The instructor ran this through Claude Code, and it showed about 2,000 more females in the low-income group. Leaving BMI out of this check is fine, because it is a sub-analysis to test what the eye suggests.
-- **Q:** (Instructor to class) Apart from the zoomed axis, what else is wrong with the mean-BMI-by-cycle plot?
-  **A:** One student pointed to the BMI axis not starting at zero. Another raised the groups shown. The instructor said that was related, but the intended answer was the missing 2019–2021 COVID-era cycles. They were dropped silently by the `n >= 30` filter, with no visual cue. The instructor admitted it is subtle and he nearly missed it himself.
+- **Q:** (question inaudible) A student asked for clarification of the BMI exercise: was it about *how* to use BMI or *why*?
+  **A:** Both. First, how to switch the plot to BMI (put it on the y-axis). Second, why you might prefer BMI over weight. The strong answer is that BMI is a *proxy* that standardises weight by height, which makes it useful in general populations despite its flaws (for example, for athletes).
 
 ## Assignments
 
-- [ ] **Assignment 5: Visualization Audit** (individual): due Monday next week. The textbook gives 4 PM.
-- [ ] **Milestone 1: Project Proposal** (group): due the same Monday. It is a plan, not a report. Load the data, make sure everyone in the group can access it, look at what's in it, think through the questions and what you expect to see, and do a quick look at what's in the dataset.
-- [ ] In all homework, **document the prompt you used for each piece of code**. You don't need a verbatim transcript of every back-and-forth; a summary of what you asked for is fine. Write it as if you had to reproduce the code: what would you type? This also helps you later when you meet code you don't fully understand.
+- [ ] [Assignment 5: Visualization Audit](https://ehsanx.github.io/HDSx/assignments/assignment05-visualization/README.html): individual. Due Monday, 4 PM, the Monday after this class. Document the prompts you used for your code.
+- [ ] [M1: Project Proposal](https://ehsanx.github.io/HDSx/milestones/m1-proposal/README.html): group. Due the same Monday (deadline posted in Canvas). Plan the project, confirm everyone can access and load the data, and take a quick look at what is in it.
 
 ## Textbook
 
-- [Why Visualize, and What For: What you produce this week](https://ehsanx.github.io/HDSx/weeks/week06-visualization/viz01-overview-and-goals.html#what-you-produce-this-week): CSV vs RDS file formats.
-- [Grammar of a ggplot: The five moving parts](https://ehsanx.github.io/HDSx/weeks/week06-visualization/viz02-grammar-and-first-plot.html#the-five-moving-parts): data, `aes()`, `geom_*`, scales, and labels/theme.
-- [Grammar of a ggplot: Load the cached NHANES CSV](https://ehsanx.github.io/HDSx/weeks/week06-visualization/viz02-grammar-and-first-plot.html#load-the-cached-nhanes-csv): loading `nhanes_equity_v6.csv`.
-- [Grammar of a ggplot: Your first plot](https://ehsanx.github.io/HDSx/weeks/week06-visualization/viz02-grammar-and-first-plot.html#your-first-plot): the weight-by-age scatter plot built in class.
-- [Worked Example: Goal](https://ehsanx.github.io/HDSx/weeks/week06-visualization/viz03-worked-example.html#goal): weighted vs unweighted summaries.
-- [How a Plot Can Mislead: Six failure modes](https://ehsanx.github.io/HDSx/weeks/week06-visualization/viz04-misleading-design.html#six-failure-modes): truncated axes, weighting ambiguity, silent missingness, hidden small cells.
-- [How a Plot Can Mislead: Seeing it: a before/after pair](https://ehsanx.github.io/HDSx/weeks/week06-visualization/viz04-misleading-design.html#seeing-it-a-beforeafter-pair): the zoomed mean-BMI-by-cycle plot and the `n >= 30` filter that dropped the COVID cycles.
-- [AI Prompts You Can Defend: Template 1 — Start from the data, not the picture](https://ehsanx.github.io/HDSx/weeks/week06-visualization/viz05-ai-prompts-and-audit.html#template-1-start-from-the-data-not-the-picture): prompting with data and variable names rather than images.
-- [Assignment 5: Visualization Audit](https://ehsanx.github.io/HDSx/assignments/assignment05-visualization/README.html): the individual assignment due next Monday.
-- [M1: Project Proposal](https://ehsanx.github.io/HDSx/milestones/m1-proposal/README.html): the group milestone due next Monday.
+- [Week 6: Assignment 5 Walkthrough — Deadline and link to M1](https://ehsanx.github.io/HDSx/weeks/week06-visualization/viz07-assignment-a5-and-reference.html#deadline-and-link-to-m1): the two deadlines announced at the start.
+- [Week 6: Connection](https://ehsanx.github.io/HDSx/weeks/week06-visualization/#connection): recap of how last week's Python work leads into visualisation.
+- [Week 6: Case Study Data Analysis](https://ehsanx.github.io/HDSx/weeks/week06-visualization/#case-study-data-analysis): the NHANES CSV and RDS files.
+- [Grammar of a ggplot: Setup](https://ehsanx.github.io/HDSx/weeks/week06-visualization/viz02-grammar-and-first-plot.html#setup): working in a `.qmd` file.
+- [Grammar of a ggplot: Load the cached NHANES CSV](https://ehsanx.github.io/HDSx/weeks/week06-visualization/viz02-grammar-and-first-plot.html#load-the-cached-nhanes-csv): loading code.
+- [Grammar of a ggplot: The five moving parts](https://ehsanx.github.io/HDSx/weeks/week06-visualization/viz02-grammar-and-first-plot.html#the-five-moving-parts): data, `aes()` and `geom_*()`.
+- [Grammar of a ggplot: Your first plot](https://ehsanx.github.io/HDSx/weeks/week06-visualization/viz02-grammar-and-first-plot.html#your-first-plot): the weight-by-age scatter, `alpha`, labels and theme.
+- [How a Plot Can Mislead: Silent missingness](https://ehsanx.github.io/HDSx/weeks/week06-visualization/viz04-misleading-design.html#silent-missingness): the removed-rows message.
+- [Grammar of a ggplot: Three things to check on every plot](https://ehsanx.github.io/HDSx/weeks/week06-visualization/viz02-grammar-and-first-plot.html#three-things-to-check-on-every-plot): checking ranges, units and labels.
+- [AI Prompts: A note on what NOT to ask the AI](https://ehsanx.github.io/HDSx/weeks/week06-visualization/viz05-ai-prompts-and-audit.html#a-note-on-what-not-to-ask-the-ai): why not to trust an AI's reading of a figure.
+- [Why Visualize: What a "good" descriptive plot does](https://ehsanx.github.io/HDSx/weeks/week06-visualization/viz01-overview-and-goals.html#what-a-good-descriptive-plot-does): titles, data source and what marks represent.
+- [How a Plot Can Mislead: Weighted-vs-unweighted ambiguity](https://ehsanx.github.io/HDSx/weeks/week06-visualization/viz04-misleading-design.html#weighted-vs-unweighted-ambiguity): survey weights.
+- [How a Plot Can Mislead: Hidden small-cell counts](https://ehsanx.github.io/HDSx/weeks/week06-visualization/viz04-misleading-design.html#hidden-small-cell-counts): dropped small groups.
+- [How a Plot Can Mislead: Seeing it: a before/after pair](https://ehsanx.github.io/HDSx/weeks/week06-visualization/viz04-misleading-design.html#seeing-it-a-beforeafter-pair): the BMI-by-cycle plot code.
+- [How a Plot Can Mislead: Truncated y-axis exaggeration](https://ehsanx.github.io/HDSx/weeks/week06-visualization/viz04-misleading-design.html#truncated-y-axis-exaggeration): the zoomed axis.
+- [Worked Example: Prepare a Descriptive Summary](https://ehsanx.github.io/HDSx/weeks/week06-visualization/viz03-worked-example.html#prepare-a-descriptive-summary): the `n >= 30` filter behind the missing COVID years.
+- [AI Prompts: Three prompt templates that work](https://ehsanx.github.io/HDSx/weeks/week06-visualization/viz05-ai-prompts-and-audit.html#three-prompt-templates-that-work): prompting with specifics.
+- [AI Prompts: The paper-trail rule (still in force)](https://ehsanx.github.io/HDSx/weeks/week06-visualization/viz05-ai-prompts-and-audit.html#the-paper-trail-rule-still-in-force): documenting prompts in homework.
 
 ---
 
-- prompt: prompt-notes.md @ fae1d38
-- prompt-hash: 6b9690e1e746
+- prompt: prompt-notes.md @ 47ff9ea
+- prompt-hash: d3f96f95a529
 - model: claude-opus-5-5 (requested: opus)
 - backend: claude
 - inputs: transcript-plaud.md, materials.md
-- generated: 2026-10-28
+- generated: 2026-12-02
