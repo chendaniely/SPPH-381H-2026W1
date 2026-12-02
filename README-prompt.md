@@ -10,6 +10,7 @@ the result — so an improvement you make in week 6 also improves the notes for 
 |---|---|
 | [`prompt-notes.md`](prompt-notes.md) | **The prompt.** Every word of it is sent to the model, followed by a session's transcript, command logs and textbook chapters. This is the file we edit together. |
 | `prompt-notes-<name>.md` | Optional variants, for trying an idea next to the main prompt (see below). |
+| [`prompt-recall-1-remember.md`](prompt-recall-1-remember.md) … [`prompt-recall-5-evaluate.md`](prompt-recall-5-evaluate.md) | The five review-question prompts, one per tier (see [Review questions](#review-questions)). |
 | `README-prompt.md` | This file: how it all works, and how to change it. |
 | [`Makefile`](Makefile) | Shortcuts for running the generator. |
 
@@ -27,6 +28,7 @@ as `-lecture` or `-lab` when there were two classes that day:
 | `materials.md` | the [course textbook](https://ehsanx.github.io/HDSx/) chapters the session worked from, with links to each section ← input, optional |
 | `notes-plaud.md` | Plaud's own AI notes — the baseline to beat |
 | `notes-class-main--<model>.md` | what `prompt-notes.md` produced, and which model wrote it ← output |
+| `review-questions/notes-class-recall-<n>-<tier>--<model>.md` | review questions for one tier, from one model ← output |
 
 Reading `notes-plaud.md` and `notes-class-main--<model>.md` side by side is the point.
 Plaud's notes come from a generic summariser that has never heard of this course. Ours
@@ -41,6 +43,22 @@ The textbook does the same for code copied from it in class. When a session fold
 `materials.md`, the notes take that code exactly as the book has it, link each piece
 back to its section, and end with a list of the sections the class used. The rest of the
 book stays out: the notes cover only what was actually done in class.
+
+## Review questions
+
+Each session also has review questions, in `review-questions/`, for studying by active
+recall: read a question, answer it in your head, then check the answer underneath. They come
+in five tiers, one file each:
+
+1. **Remember**: a fact from class.
+2. **Understand**: why or how, with the reason given in class.
+3. **Apply**: a situation of your own to work through.
+4. **Analyze**: take something from class apart and see how the parts fit.
+5. **Evaluate**: judge a choice by what the class said matters.
+
+Each tier has its own prompt, `prompt-recall-<n>-<tier>.md`. Each model's questions use
+that model's own notes for the session as their outline, so its notes are written first.
+`make recall` writes them for sessions that don't have them yet.
 
 ## How to propose a change
 
