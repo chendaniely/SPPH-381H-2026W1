@@ -71,7 +71,8 @@ The repo is also a Quarto website, <https://chendaniely.github.io/SPPH-381H-2026
 students: plain words, labels rather than file names, no due dates (Canvas has them).
 
 - **Renders** (`project.render` in `_quarto.yml`): `index.qmd`, `prompt-notes.md`,
-  `README-prompt.md`, and in each `lectures/<date>/`: `notes-class-main--*.md`,
+  `README-prompt.md`, the five `prompt-recall-*.md`, and in each `lectures/<date>/`:
+  `notes-class-main--*.md`,
   `notes-plaud.md`, `materials.md`, `review-questions/*.md`. Files a page links to (scripts,
   data, screenshots) are copied, so they download.
 - **Never rendered:** `transcript-plaud.md` (each lecture links to it on GitHub instead),
@@ -83,7 +84,9 @@ students: plain words, labels rather than file names, no due dates (Canvas has t
   `MODEL_NAMES` entry there for a readable label; until then the raw model id shows. Keep
   its `SITE_FILES` and `LECTURE_GLOBS` in step with `project.render`.
   `_filters/title-from-heading.lua` turns each page's leading `#` heading into its title
-  and its label into the subtitle.
+  and its label into the subtitle. `_filters/github-alerts.lua`, which runs first, turns
+  GitHub alert boxes (`> [!WARNING]`) into callouts; Quarto would show them as literal
+  text.
 - **A fence Quarto reads as executable** (```` ```{r} ````) stops the whole render.
   `class_notes.py tidy` rewrites them in notes; for any other file, the sidebar script names
   the file and line before Quarto runs.
