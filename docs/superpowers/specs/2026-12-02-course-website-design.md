@@ -20,6 +20,7 @@ things in the future."
 |---|---|
 | What each lecture shows (2026-12-02) | Notes from all three models, with the Opus notes as the lecture's main page; under it, the qwen models' notes, Plaud's notes, the readings (`materials.md`), and review questions once they exist. Transcripts stay in the repository, linked from each lecture but not rendered, so search finds notes rather than raw transcript lines. Not chosen: Opus notes only; everything, transcripts included. |
 | Look (2026-12-02) | "let's also use the ubc quarto brand i made": [UBC-MDS/ubc-quarto-brand](https://github.com/UBC-MDS/ubc-quarto-brand), format `ubc-html`. |
+| Approval and build (2026-12-02) | "review the plan with fable, make any necessary changes on your own and then just build it": the plan is reviewed on Fable, Claude applies the changes it calls for and builds the site, including the landing page text, switching on Pages and the deploy, without a further check-in. |
 
 ## What Quarto does by default (checked 2026-12-02, Quarto 1.11.6)
 
