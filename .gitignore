@@ -3,3 +3,6 @@
 
 # Instructor-only notes: kept locally, never pushed to students
 instructor/
+
+# Python bytecode from the site tools and their tests
+__pycache__/
