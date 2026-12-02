@@ -6,3 +6,11 @@ instructor/
 
 # Python bytecode from the site tools and their tests
 __pycache__/
+
+# The website: rendered output and the generated sidebar (make site rebuilds them)
+_site/
+.quarto/
+_sidebar.yml
+
+/.quarto/
+**/*.quarto_ipynb

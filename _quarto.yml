@@ -1,0 +1,49 @@
+# The course website: https://chendaniely.github.io/SPPH-381H-2026W1/
+# Build it with `make site` (or `make preview`); the GitHub Action does the same on every push.
+# The sidebar and page labels come from _sidebar.yml, which tools/build_site_nav.py writes.
+project:
+  type: website
+  # Only these render. Transcripts, plaud.md, materials-next-class.md, CLAUDE.md, docs/ and
+  # instructor/ never do; keep this list in step with SITE_FILES and LECTURE_GLOBS in
+  # tools/build_site_nav.py.
+  render:
+    - index.qmd
+    - prompt-notes.md
+    - README-prompt.md
+    - lectures/*/notes-class-main--*.md
+    - lectures/*/notes-plaud.md
+    - lectures/*/materials.md
+    - lectures/*/review-questions/*.md
+
+metadata-files:
+  - _sidebar.yml
+
+website:
+  title: "SPPH 381H 2026W1: class notes"
+  site-url: https://chendaniely.github.io/SPPH-381H-2026W1/
+  repo-url: https://github.com/chendaniely/SPPH-381H-2026W1
+  repo-actions: [source]
+  page-navigation: true
+  navbar:
+    left:
+      - text: Home
+        href: index.qmd
+      - text: Textbook
+        href: https://ehsanx.github.io/HDSx/
+      - text: Project template
+        href: https://github.com/ehsanx/HDSx-project-template
+    right:
+      - icon: github
+        href: https://github.com/chendaniely/SPPH-381H-2026W1
+        aria-label: The course notes on GitHub
+  sidebar:
+    style: docked
+    search: true
+    collapse-level: 1
+
+format:
+  ubc-html:
+    toc: true
+
+filters:
+  - _filters/title-from-heading.lua
