@@ -108,7 +108,9 @@ that command. It was not typed in class.
 
 After regenerating, make sure every model's `lectures/2026-09-29/notes-class-*.md` has
 the items below. Knowledge Point numbers differ between models and prompt versions: find
-each theme by its time range.
+each theme by its time range. A model may fold the port 8000 demo into a longer theme
+(qwen3.6's Knowledge Point 2 of 2026-12-02 runs 00:06:11–00:19:30). Then item 2 goes at
+the end of that theme, where the demo falls.
 
 1. **Knowledge Point 1 (from 00:00:07): numbered steps for getting the fix**, in class order. Open the
    codespace → commit and push (⚠️ unpushed work is lost) → delete the codespace (it keeps
