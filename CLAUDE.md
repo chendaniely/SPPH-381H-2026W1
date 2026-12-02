@@ -41,6 +41,34 @@ README the week links to. Then:
   student should see after each step, and put the ⚠️ warning on the step where the
   mistake happens. Give each image alt text that describes what it shows.
 
+## Course website
+
+The repo is also a Quarto website, <https://chendaniely.github.io/SPPH-381H-2026W1/>.
+`README.md` is its home page (`index.qmd` only includes it), so README text is for
+students: plain words, labels rather than file names, no due dates (Canvas has them).
+
+- **Renders** (`project.render` in `_quarto.yml`): `index.qmd`, `prompt-notes.md`,
+  `README-prompt.md`, and in each `lectures/<date>/`: `notes-class-main--*.md`,
+  `notes-plaud.md`, `materials.md`, `review-questions/*.md`. Files a page links to (scripts,
+  data, screenshots) are copied, so they download.
+- **Never rendered:** `transcript-plaud.md` (each lecture links to it on GitHub instead),
+  `plaud.md`, `materials-next-class.md`, `CLAUDE.md`, `docs/`, `instructor/`.
+- **Build locally:** `make site` renders into `_site/`; `make preview` serves it;
+  `make test-tools` tests the sidebar script.
+- **Sidebar and page labels** come from `tools/build_site_nav.py`, which writes
+  `_sidebar.yml` (generated, git-ignored) before every render. A new model's notes need a
+  `MODEL_NAMES` entry there for a readable label; until then the raw model id shows. Keep
+  its `SITE_FILES` and `LECTURE_GLOBS` in step with `project.render`.
+  `_filters/title-from-heading.lua` turns each page's leading `#` heading into its title
+  and its label into the subtitle.
+- **A fence Quarto reads as executable** (```` ```{r} ````) stops the whole render.
+  `class_notes.py tidy` rewrites them in notes; for any other file, the sidebar script names
+  the file and line before Quarto runs.
+- **Publishing:** `.github/workflows/publish.yml` rebuilds and deploys to GitHub Pages on
+  every push to `main`, so a new session appears once its notes are pushed.
+- **Brand:** `_extensions/ubc/` is UBC-MDS/ubc-quarto-brand at commit `903cdaa`
+  (`format: ubc-html`).
+
 ## 2026-09-29 lecture
 
 Context: Daniel worked out the Codespaces fix live, about an hour before class. It is

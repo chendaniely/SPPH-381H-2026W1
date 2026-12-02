@@ -75,3 +75,5 @@ automatic sidebar:
   locally; `make help` lists them.
 - **Docs.** `CLAUDE.md` gains a short section: the site, what renders, and that the
   sidebar is regenerated after each new session (the Action does it on push).
+
+Built 2026-12-02 from the plan `docs/superpowers/plans/2026-12-02-course-website.md`.
