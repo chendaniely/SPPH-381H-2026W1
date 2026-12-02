@@ -9,6 +9,7 @@
 #   make fetch URL=<plaud share link>    add a session from a recording (instructor only)
 #   make recall        review questions, five tiers, for sessions without them
 #   make recall-force  rebuild every session's review questions (after editing a prompt-recall file)
+#   make recall-check  check every session's notes and review questions (class-notes-review)
 #
 # The course website (https://chendaniely.github.io/SPPH-381H-2026W1/):
 #
@@ -19,13 +20,15 @@
 #
 # Extra flags pass through ARGS, e.g. `make notes ARGS="--dry-run"` or
 # `make notes-force ARGS="--only <session folder> --model sonnet"`.
-# If you cloned the skills repo somewhere else, add CLASS_NOTES=<path to class_notes.py>.
+# If you cloned the skills repo somewhere else, add CLASS_NOTES=<path to class_notes.py>
+# (and REVIEW=<path to class-notes-review/scripts/review.py>).
 
 CLASS_NOTES ?= $(HOME)/.claude/skills/class-notes/scripts/class_notes.py
+REVIEW ?= $(HOME)/.claude/skills/class-notes-review/scripts/review.py
 PYTHON ?= python3
 ARGS ?=
 
-.PHONY: notes notes-force payload fetch recall recall-force site preview test-tools help
+.PHONY: notes notes-force payload fetch recall recall-force recall-check site preview test-tools help
 
 notes:  ## Generate notes for sessions with no notes yet
 	$(PYTHON) $(CLASS_NOTES) generate $(ARGS)
@@ -44,6 +47,9 @@ recall:  ## Review questions, five tiers, for sessions without them (ARGS="--onl
 
 recall-force:  ## Rebuild every session's review questions from the current prompts
 	$(PYTHON) $(CLASS_NOTES) generate --recall all --force $(ARGS)
+
+recall-check:  ## Check every session's notes and review questions (ARGS="--only <folder>")
+	$(PYTHON) $(REVIEW) check $(ARGS)
 
 site:  ## Build the website into _site/ (sidebar, then quarto render)
 	$(PYTHON) tools/build_site_nav.py
