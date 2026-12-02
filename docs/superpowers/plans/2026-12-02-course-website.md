@@ -28,7 +28,7 @@
 1. A lecture folder fetched but not generated yet (only `transcript-plaud.md`, `plaud.md`): the sidebar skips it and the site still builds. Test in Task 2.
 2. Notes from a model the script doesn't know (`notes-class-main--gemma-4-26b.md`): labelled with the raw id, no crash. Test in Task 2.
 3. A page whose first block isn't a `#` heading (Plaud's notes open with image links): its title is its label ("Plaud's notes"), never the file name. Check in Task 3.
-4. A notes file with ```` ```{r #fig-x} ````: `tidy` makes it ```` ```r ````, and the render never stops on it. Tests in Task 1, render in Task 3.
+4. A notes file with ```` ```{r #fig-x} ````, in the open, in a blockquote, or shown inside another code block: `tidy` makes it safe, and any file `tidy` doesn't touch (`materials.md`, `README.md`, the prompts) is caught by the sidebar script with `file:line` before Quarto runs, never by a render that names no line. Quarto's own check is a regex over every line, blind to block structure: `^[\t >]*```+\s*\{([a-zA-Z][a-zA-Z0-9_.]*)([^}]*)?\}\s*$` (Fable's review, 2026-12-02). Tests in Tasks 1 and 2, render in Task 3.
 5. A suffixed session folder (`2026-12-08-lab`): sorted by its date, labelled "Dec 8 (lab)". Test in Task 2.
 
 ---
@@ -41,7 +41,7 @@
 - Modify (by running `tidy`): `lectures/2026-11-24/notes-class-main--qwen3.6-35b-a3b.md` in this repo
 
 **Interfaces:**
-- Produces: `tidy_markdown(text, section_titles=())` rewrites an *opening* fence line of the form `<indent><fence>{<lang><anything>}` to `<indent><fence><lang>`, where `<lang>` starts with a letter. Lines inside a code block, and `{.r}`-style class fences, are untouched.
+- Produces: `tidy_markdown(text, section_titles=())` rewrites every line matching `EXEC_FENCE = re.compile(r"^([\t >]*)(`{3,})\s*\{([A-Za-z][A-Za-z0-9_.]*)([^}]*)\}\s*$")` (Quarto's own check): outside a code block, to the plain fence `\1\2\3` (```` ```{r #fig-x} ```` → ```` ```r ````, `> ```{r}` → `> ```r`); inside a code block (a fence shown as an example), to the double-brace form `\1\2{{\3\4}}`, which Quarto renders as a literal ```` ```{r} ````. `{.r}`, `{=html}` and `~~~` fences are untouched.
 
 - [ ] **Step 1: Write the failing tests** in `test_tidy_fences.py`, importing as `test_stamp_date.py` does:
 
@@ -49,17 +49,20 @@
 def test_executable_fence_becomes_plain():
     assert tidy_markdown("```{r #fig-bmi-income}\nx <- 1\n```\n") == "```r\nx <- 1\n```\n"
 
-def test_indented_fence_keeps_indent():
-    out = tidy_markdown("- step\n\n    ```{python}\n    x = 1\n    ```\n")
-    assert "    ```python" in out.splitlines()
+def test_spaced_and_indented_fences():
+    out = tidy_markdown("- step\n\n    ``` {python}\n    x = 1\n    ```\n").splitlines()
+    assert "    ```python" in out
 
-def test_class_fence_left_alone():
-    text = "```{.r}\nx <- 1\n```\n"
-    assert tidy_markdown(text) == text
+def test_fence_in_blockquote():
+    assert "> ```r" in tidy_markdown("> ```{r}\n> x <- 1\n> ```\n").splitlines()
 
-def test_fence_shown_inside_code_untouched():
-    text = "````markdown\n```{r}\nx <- 1\n```\n````\n"
-    assert tidy_markdown(text) == text
+def test_class_and_raw_fences_left_alone():
+    for text in ("```{.r}\nx <- 1\n```\n", "```{=html}\n<b>x</b>\n```\n"):
+        assert tidy_markdown(text) == text
+
+def test_fence_shown_inside_code_gets_double_braces():
+    out = tidy_markdown("````markdown\n```{r}\nx <- 1\n```\n````\n").splitlines()
+    assert out[1] == "```{{r}}"
 
 def test_idempotent():
     once = tidy_markdown("```{r, echo=FALSE}\nx\n```\n")
@@ -69,13 +72,13 @@ def test_idempotent():
 - [ ] **Step 2: Run and see them fail**
 
 Run: `cd /Users/dan/git/hub/skills && uv run --quiet --with pytest pytest class-notes/tests/test_tidy_fences.py -q`
-Expected: `test_executable_fence_becomes_plain`, `test_indented_fence_keeps_indent` and `test_idempotent` fail; the other two pass.
+Expected: every test fails except `test_class_and_raw_fences_left_alone`.
 
-- [ ] **Step 3: Implement** in `tidy_markdown`: when `opening` matches outside a code block, rewrite the line with one compiled regex, `^(\s*)(`{3,}|~{3,})\s*\{([A-Za-z][\w+-]*)[^}]*\}\s*$` → `\1\2\3`, before it is appended. Add one sentence to the docstring: notes are Markdown, never run, so a fence that looks executable to Quarto (```` ```{r} ````) is written as a plain one (```` ```r ````).
+- [ ] **Step 3: Implement** in `tidy_markdown` with `EXEC_FENCE` as above: check each line against it first, inside or outside a code block, and rewrite it before the existing fence and kind logic sees it. Add one sentence to the docstring: notes are Markdown, never run, so a fence Quarto would read as executable becomes a plain one, or, shown inside a code block, the double-brace form Quarto prints literally.
 
 - [ ] **Step 4: Run every class-notes test**
 
-Run: `make test-class-notes`
+Run: `cd /Users/dan/git/hub/skills && make test-class-notes`
 Expected: all pass.
 
 - [ ] **Step 5: Fix the existing file**
@@ -106,8 +109,10 @@ cd /Users/dan/git/ubc/SPPH-381H/SPPH-381H-2026W1 && git add lectures/2026-11-24 
   - `REPO_URL = "https://github.com/chendaniely/SPPH-381H-2026W1"`
   - `label_for(name: str) -> str | None` — label for a path relative to its lecture folder; `None` for files that don't render. `notes-class-main--<m>.md` → `"Notes: <MODEL_NAMES.get(m, m)>"`; `notes-plaud.md` → `"Plaud's notes"`; `materials.md` → `"Readings"`; `review-questions/notes-class-recall-<n>-<tier>--<m>.md` → `"Review questions <n>, <Tier> (<model name>)"`.
   - `lecture_label(folder: Path) -> str` — `"<Mon> <day>[ (<suffix>)] · <first # heading of the lecture's first page>"`, e.g. `"Dec 1 · Last Class: How LLMs and Coding Agents Work Under the Hood"`; without a heading, just the date part.
-  - `build_nav(root: Path) -> dict` — `{"website": {"sidebar": {"contents": [...]}}, "site-labels": {<path from root>: <label>}}`. Contents: `{"text": "Home", "href": "index.qmd"}`; one `{"section": lecture_label, "href": <first page>, "contents": [{"text": label, "href": path}, …, {"text": "Transcript (on GitHub)", "href": "<REPO_URL>/blob/main/lectures/<folder>/transcript-plaud.md"}]}` per lecture, newest first; then `{"section": "How these notes are made", "contents": [{"text": "The notes prompt", "href": "prompt-notes.md"}, {"text": "How the prompt works", "href": "README-prompt.md"}]}`. Within a lecture: `notes-class-main--claude-*` first, other notes by model id, Plaud's notes, Readings, review questions by tier number then model, transcript last.
-  - `main(argv: list[str]) -> int` — `python3 tools/build_site_nav.py [root]` writes `<root>/_sidebar.yml` as `json.dumps(nav, indent=2)` (JSON is valid YAML) and prints how many lectures and pages it listed.
+  - `site_pages(root: Path) -> list[Path]` — every file the site renders (the Global Constraints list, `index.qmd` replaced by `README.md`, which it includes).
+  - `executable_fences(paths: list[Path], root: Path) -> list[str]` — `"<path from root>:<line>: <the line>"` for every line matching Quarto's check, `^[\t >]*```+\s*\{([a-zA-Z][a-zA-Z0-9_.]*)([^}]*)?\}\s*$`.
+  - `build_nav(root: Path) -> dict` — `{"website": {"sidebar": {"contents": [...]}}, "site-labels": {<path from root>: <label>}}`. A `site-labels` value is the page's label followed by ` · <Mon> <day>` for lecture pages (`"Plaud's notes · Dec 1"`, `"Notes: Claude Opus 5.5 · Dec 1"`), so pages without a heading still get distinct titles; the sidebar `text` stays the bare label. `site-labels` also has `"prompt-notes.md": "The notes prompt"` and `"README-prompt.md": "How the prompt works"`. Contents: `{"text": "Home", "href": "index.qmd"}`; one `{"section": lecture_label, "href": <first page>, "contents": [{"text": label, "href": path}, …, {"text": "Transcript (on GitHub)", "href": "<REPO_URL>/blob/main/lectures/<folder>/transcript-plaud.md"}]}` per lecture, newest first; then `{"section": "How these notes are made", "contents": [{"text": "The notes prompt", "href": "prompt-notes.md"}, {"text": "How the prompt works", "href": "README-prompt.md"}]}`. Within a lecture: `notes-class-main--claude-*` first, other notes by model id, Plaud's notes, Readings, review questions by tier number then model, transcript last.
+  - `main(argv: list[str]) -> int` — `python3 tools/build_site_nav.py [root]` first runs `executable_fences(site_pages(root), root)`: if it finds any, it prints each with the fix (`run class_notes.py tidy` for notes; write ```` ```r ````, or ```` ```{{r}} ```` inside a code block, for other files) and returns 1 without writing. Otherwise it writes `<root>/_sidebar.yml` as `json.dumps(nav, indent=2)` (JSON is valid YAML), prints how many lectures and pages it listed, and returns 0.
 
 - [ ] **Step 1: Write the failing tests**, building small lecture folders in `tmp_path`:
 
@@ -131,8 +136,16 @@ def test_lecture_order_and_contents(tmp_path):
     assert first["href"] == "lectures/2026-12-01/notes-class-main--claude-opus-5-5.md"
     assert [i["text"] for i in first["contents"]] == ["Notes: Claude Opus 5.5",
         "Notes: Qwen3.6 35B-A3B (local)", "Plaud's notes", "Readings", "Transcript (on GitHub)"]
-    assert nav["site-labels"]["lectures/2026-12-01/notes-plaud.md"] == "Plaud's notes"
+    assert nav["site-labels"]["lectures/2026-12-01/notes-plaud.md"] == "Plaud's notes · Dec 1"
+    assert nav["site-labels"]["prompt-notes.md"] == "The notes prompt"
+    assert nav["site-labels"]["README-prompt.md"] == "How the prompt works"
     assert sections[-1]["section"] == "How these notes are made"
+
+def test_executable_fence_found(tmp_path):
+    # lectures/2026-12-01/materials.md has "> ```{r}" on line 3; notes have "```{.r}" (fine)
+    found = executable_fences(site_pages(tmp_path), tmp_path)
+    assert found == ["lectures/2026-12-01/materials.md:3: > ```{r}"]
+    assert main([str(tmp_path)]) == 1 and not (tmp_path / "_sidebar.yml").exists()
 
 def test_lecture_without_pages_skipped(tmp_path):
     # 2026-12-08 has only transcript-plaud.md and plaud.md
@@ -173,7 +186,7 @@ Expected: reports 11 lectures; `_sidebar.yml` lists 2026-12-01 first and 2026-09
 
 **Files:**
 - Create: `_quarto.yml`, `index.qmd`, `_filters/title-from-heading.lua`
-- Create (by `quarto add`): `_extensions/UBC-MDS/ubc/…`
+- Create (by `quarto add`): `_extensions/ubc/…`
 - Modify: `.gitignore`, `Makefile`
 
 **Interfaces:**
@@ -182,14 +195,14 @@ Expected: reports 11 lectures; `_sidebar.yml` lists 2026-12-01 first and 2026-09
 
 - [ ] **Step 1: Install the brand**
 
-Run: `quarto add UBC-MDS/ubc-quarto-brand@903cdaa73deae9613f6bfb8b5b8af9ffdb437509 --no-prompt`; if `quarto add` refuses a commit, `quarto add https://github.com/UBC-MDS/ubc-quarto-brand/archive/903cdaa73deae9613f6bfb8b5b8af9ffdb437509.zip --no-prompt`.
-Expected: `_extensions/UBC-MDS/ubc/_extension.yml` exists with `version: 0.1.0`.
+Run: `quarto add https://github.com/UBC-MDS/ubc-quarto-brand/archive/903cdaa73deae9613f6bfb8b5b8af9ffdb437509.zip --no-prompt` (`quarto add …@<commit>` fails: "Extension not found"; Fable's review verified the zip).
+Expected: `_extensions/ubc/_extension.yml` exists with `version: 0.1.0`.
 
 - [ ] **Step 2: Write `_quarto.yml`**: `project.type: website`; `project.render:` exactly the list in Global Constraints; `metadata-files: [_sidebar.yml]`; `website.title: "SPPH 381H 2026W1: class notes"`, `site-url` the site URL, `repo-url` the repo, `repo-actions: [source]`, `page-navigation: true`; `website.navbar.left`: Home (`index.qmd`), Textbook (`https://ehsanx.github.io/HDSx/`), Project template (`https://github.com/ehsanx/HDSx-project-template`); `navbar.right`: a GitHub icon to the repo; `website.sidebar`: `style: docked`, `search: true`, `collapse-level: 1`; `format: ubc-html` with `toc: true`; `filters: [_filters/title-from-heading.lua]`.
 
 - [ ] **Step 3: Write `index.qmd`**: no YAML title; its only content is `{{< include README.md >}}`.
 
-- [ ] **Step 4: Write `_filters/title-from-heading.lua`**: a `Pandoc(doc)` function. When `doc.meta.title` is unset: if the first block is a level-1 `Header`, move its content to `doc.meta.title` and drop the block; otherwise use the page's label. The label is `doc.meta["site-labels"][rel]`, where `rel` is `quarto.doc.input_file` relative to `quarto.project.directory`; when the title came from the heading and there is a label, set `doc.meta.subtitle` to the label.
+- [ ] **Step 4: Write `_filters/title-from-heading.lua`**: a `Pandoc(doc)` function. When `doc.meta.title` is unset: if the first block is a level-1 `Header`, move its content to `doc.meta.title` and drop the block; otherwise use the page's label. The label is `doc.meta["site-labels"][rel]`, where `rel` is `quarto.doc.input_file` relative to `quarto.project.directory`; when the title came from the heading and there is a label, set `doc.meta.subtitle` to the label. Whenever it sets the title, it also sets `doc.meta.pagetitle = pandoc.utils.stringify(doc.meta.title)`: Quarto sets `pagetitle` from the file name before user filters run, so without this the browser tab keeps the file name (Fable's review).
 
 - [ ] **Step 5: Ignore generated files and add Makefile targets**
 
@@ -201,9 +214,10 @@ Expected: `_extensions/UBC-MDS/ubc/_extension.yml` exists with `version: 0.1.0`.
 Run: `make site`
 Expected: no `ERROR`. Then check each, with the commands shown:
 - `ls _site/lectures/*/transcript-plaud.html _site/lectures/*/plaud.html _site/CLAUDE.html 2>/dev/null | wc -l` → `0`
-- `python3 -c "import json;d=json.load(open('_site/search.json'));print(any('transcript' in e['href'] for e in d))"` → `False`
+- `python3 -c "import json;d=json.load(open('_site/search.json'));print(any('transcript-plaud' in e['href'] for e in d))"` → `False`
 - `grep -o '<title>[^<]*' _site/lectures/2026-12-01/notes-class-main--claude-opus-5-5.html` → contains `Last Class: How LLMs`, not `notes-class-main`
-- `grep -o '<title>[^<]*' _site/lectures/2026-12-01/notes-plaud.html` → contains `Plaud's notes`
+- `grep -o '<title>[^<]*' _site/lectures/2026-12-01/notes-plaud.html` → contains `Plaud's notes · Dec 1` (or its HTML-escaped form)
+- `grep -o '<title>[^<]*' _site/prompt-notes.html` → contains `The notes prompt`
 - `grep -c 'Notes: Claude Opus 5.5' _site/lectures/2026-12-01/notes-class-main--claude-opus-5-5.html` → at least 1 (the subtitle)
 - `ls _site/lectures/2026-12-01/a-ai.R _site/lectures/2026-09-29/screenshot-sync-fork.png` → both exist
 - `make help` lists `site`, `preview`, `test-tools`, `help` and the existing targets.
@@ -220,20 +234,20 @@ Expected: no `ERROR`. Then check each, with the commands shown:
 - [ ] **Step 1: Rewrite `README.md`** so it reads well on both GitHub and the site, in plain words for novice coders:
   - `# SPPH 381H 2026W1: class notes`, then one paragraph: notes from every lecture, written by AI from the recordings; an unofficial landing page, with Canvas the official place for submissions, due dates and grades; the website link (site URL) for reading on the web.
   - `## Course links`: the textbook (`https://ehsanx.github.io/HDSx/`); the homework workspace you fork (`https://github.com/ehsanx/HDSx-workspace`); the group project template (`https://github.com/ehsanx/HDSx-project-template`); the milestones (`https://ehsanx.github.io/HDSx/milestones/`); the Final Portfolio brief (`https://ehsanx.github.io/HDSx/milestones/final-portfolio/README.html`) and checklist (`…/final-portfolio/final-portfolio-checklist.html`); the presentation brief (`https://ehsanx.github.io/HDSx/milestones/m5-presentation/README.html`); the NHANES worked example's Final Portfolio (`https://ehsanx.github.io/HDSx/milestones/example-nhanes/final.html`).
-  - `## Lecture notes`: on the website, pick a lecture in the sidebar; on GitHub, open [`lectures/`](lectures/). Each lecture has notes from three models (Claude Opus 5.5, and two open models run on the instructor's own hardware), Plaud's own notes, the readings, and the transcript. ⚠️ The notes are written by AI: check anything important against the textbook or the recording.
+  - `## Lecture notes`: on the website, pick a lecture in the sidebar; on GitHub, open the [`lectures` folder](https://github.com/chendaniely/SPPH-381H-2026W1/tree/main/lectures) (an absolute link: a relative `lectures/` is a 404 on Pages, which has no index there). Each lecture has notes from three models (Claude Opus 5.5, and two open models run on the instructor's own hardware), Plaud's own notes, the readings, and the transcript. ⚠️ The notes are written by AI: check anything important against the textbook or the recording.
   - `## How these notes are made`: the existing two sentences about [`prompt-notes.md`](prompt-notes.md) and proposing changes, plus a link to [`README-prompt.md`](README-prompt.md).
   - `## How this site is built`: two or three sentences: it is a Quarto website, the same tool as your reports, rendered by GitHub on every push and published with GitHub Pages; the files are all in this repository.
   - No due dates (Canvas holds them), no hostnames, no student names.
 
 - [ ] **Step 2: Check every URL in it**
 
-Run: `grep -oE 'https://[^) >]+' README.md | sort -u | while read u; do printf '%s %s\n' "$(curl -s -o /dev/null -L -m 20 -w '%{http_code}' "$u")" "$u"; done`
+Run: `grep -oE 'https://[^) >`]+' README.md | sed -E 's/[.,;:]+$//' | sort -u | while read u; do printf '%s %s\n' "$(curl -s -o /dev/null -L -m 20 -w '%{http_code}' "$u")" "$u"; done`
 Expected: every line starts with `200` (the site URL may 404 until Task 5; recheck it there).
 
 - [ ] **Step 3: Build and check the home page**
 
 Run: `make site && grep -c 'HDSx-project-template' _site/index.html`
-Expected: at least 1; `<title>` contains `SPPH 381H 2026W1: class notes`.
+Expected: at least 1; `<title>` contains `SPPH 381H 2026W1: class notes`. Then check every local link on the home page resolves: for each `href` in `_site/index.html` that isn't `http`, `#` or `mailto`, the file `_site/<href>` (or `_site/<href>/index.html`) exists; any missing one is a failure to fix.
 
 - [ ] **Step 4: Commit** `README.md`: `git commit -m "README: the course's landing page, also the website's home page"`
 
