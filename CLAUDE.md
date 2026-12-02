@@ -29,7 +29,9 @@ README the week links to. Then:
 
 - The generator runs `claude -p --setting-sources ""`, so it never sees this file. It
   reads only `transcript-plaud.md`, `history.*`, `terminal.txt` / `*console*.txt` and
-  `materials.md`. Screenshots and any other files in a session folder are ignored.
+  `materials.md`, and a review-question run also reads that model's own
+  `notes-class-main--*.md` (links stripped) as its outline. Screenshots and any other
+  files in a session folder are ignored.
 - Anything added to a `notes-class-*.md` file by hand is lost when that session is
   regenerated. That includes `make notes-force`, which rebuilds every session. After
   regenerating a session listed below, re-apply its additions, then run
@@ -45,6 +47,22 @@ README the week links to. Then:
   click-by-click steps. Name each button exactly as it appears on screen, say what the
   student should see after each step, and put the ⚠️ warning on the step where the
   mistake happens. Give each image alt text that describes what it shows.
+
+## Review questions
+
+- The five `prompt-recall-<n>-<tier>.md` files (Remember, Understand, Apply, Analyze,
+  Evaluate) are the course's own, made by the class-notes-qa skill from its templates.
+  Its values file is `instructor/class-notes-qa-values.json` (git-ignored).
+- For one session: `make recall ARGS="--only <folder> --model <m> --stale"`. For long
+  runs: `instructor/runs/run-generate.sh <log> --recall all --stale --model <m>`, never
+  through `make` (the wrapper retries only on exit 2, the script's own "endpoint dropped",
+  and appends to its log). It needs `S` exported as the path to `class_notes.py`.
+- Outputs go in `lectures/<date>/review-questions/notes-class-recall-<n>-<tier>--<model>.md`.
+- Each model's tiers use its own main notes as their outline. So regenerate a model's
+  notes first, then re-apply 2026-09-29's hand additions to that model's 09-29 notes,
+  before its 09-29 questions are written.
+- Run logs go in `instructor/runs/`, and review reports in
+  `instructor/class-notes-review/` (both git-ignored).
 
 ## Course website
 

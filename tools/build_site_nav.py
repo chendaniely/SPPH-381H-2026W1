@@ -31,12 +31,17 @@ MODEL_NAMES = {
     "qwen3.8-27b-sglang": "Qwen3.8 27B (local)",
 }
 
+TIERS = ["remember", "understand", "apply", "analyze", "evaluate"]
+RECALL_PROMPTS = ["prompt-recall-%d-%s.md" % (n, tier) for n, tier in enumerate(TIERS, 1)]
+
 PROMPT_PAGES = [("prompt-notes.md", "The notes prompt"),
-                ("README-prompt.md", "How the prompt works")]
+                ("README-prompt.md", "How the prompt works")] + [
+    (name, "Review questions prompt %d: %s" % (n, tier.capitalize()))
+    for n, (name, tier) in enumerate(zip(RECALL_PROMPTS, TIERS), 1)]
 
 # The files the site renders: keep in step with `project.render` in `_quarto.yml`.
 # README.md stands in for index.qmd, which only includes it.
-SITE_FILES = ["README.md", "prompt-notes.md", "README-prompt.md"]
+SITE_FILES = ["README.md", "prompt-notes.md", "README-prompt.md"] + RECALL_PROMPTS
 LECTURE_GLOBS = ["notes-class-main--*.md", "notes-plaud.md", "materials.md",
                  "review-questions/*.md"]
 

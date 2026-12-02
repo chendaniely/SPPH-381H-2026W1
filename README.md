@@ -40,6 +40,9 @@ Each lecture has:
 2. Plaud's notes: the summary written by Plaud, the voice recorder used in class.
 3. The week's textbook readings (from the October 13 lecture on).
 4. A link to the full transcript of the recording.
+5. Review questions written by Claude Opus 5.5, in five levels: remember, understand, apply,
+   analyze and evaluate. Answer each question in your head first, then check the answer
+   under it. They are a good way to study for the Final Portfolio.
 
 ⚠️ These notes are written by AI, and AI makes mistakes. Check anything important against
 the textbook or the recording.
@@ -49,7 +52,9 @@ the textbook or the recording.
 Every lecture's notes come from the same set of instructions to the AI:
 [the notes prompt](prompt-notes.md). If you'd like to change how we create our class notes,
 have a look at it. If there's something you'd like to add or change, we can.
-[How the prompt works](README-prompt.md) explains the whole setup.
+[How the prompt works](README-prompt.md) explains the whole setup. The review questions
+come from five more prompts, one for each level, listed under "How these notes are made" on
+the website.
 
 ## How this site is built
 

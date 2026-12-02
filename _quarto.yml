@@ -10,6 +10,7 @@ project:
     - index.qmd
     - prompt-notes.md
     - README-prompt.md
+    - prompt-recall-*.md
     - lectures/*/notes-class-main--*.md
     - lectures/*/notes-plaud.md
     - lectures/*/materials.md
@@ -46,4 +47,6 @@ format:
     toc: true
 
 filters:
+  # GitHub alert boxes (> [!WARNING]) become callouts; GitHub renders the same source natively.
+  - _filters/github-alerts.lua
   - _filters/title-from-heading.lua

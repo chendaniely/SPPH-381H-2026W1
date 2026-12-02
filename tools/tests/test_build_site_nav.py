@@ -8,6 +8,8 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from build_site_nav import (  # noqa: E402
+    PROMPT_PAGES,
+    SITE_FILES,
     build_nav,
     executable_fences,
     label_for,
@@ -75,7 +77,9 @@ def test_lecture_order_and_contents(tmp_path):
     assert nav["site-labels"]["prompt-notes.md"] == "The notes prompt"
     assert nav["site-labels"]["README-prompt.md"] == "How the prompt works"
     assert sections[-1]["section"] == "How these notes are made"
-    assert [i["href"] for i in sections[-1]["contents"]] == ["prompt-notes.md", "README-prompt.md"]
+    assert [i["href"] for i in sections[-1]["contents"]] == ["prompt-notes.md", "README-prompt.md"] + [
+        "prompt-recall-%d-%s.md" % (n, tier)
+        for n, tier in enumerate(["remember", "understand", "apply", "analyze", "evaluate"], 1)]
 
 
 def test_review_questions_by_tier_then_model(tmp_path):
@@ -138,3 +142,10 @@ def test_main_writes_yaml(tmp_path):
     make_site(tmp_path)
     assert main([str(tmp_path)]) == 0
     assert json.loads((tmp_path / "_sidebar.yml").read_text())["website"]["sidebar"]
+
+
+def test_recall_prompts_listed():
+    for n, tier in enumerate(["remember", "understand", "apply", "analyze", "evaluate"], 1):
+        name = "prompt-recall-%d-%s.md" % (n, tier)
+        assert (name, "Review questions prompt %d: %s" % (n, tier.capitalize())) in PROMPT_PAGES
+        assert name in SITE_FILES
